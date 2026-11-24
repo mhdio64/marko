@@ -4,6 +4,7 @@ import { TabBar } from "./components/TabBar";
 import { Sidebar } from "./components/Sidebar";
 import { Viewer } from "./components/Viewer";
 import { ThemeToggle } from "./components/ThemeToggle";
+import { ExportMenu } from "./components/ExportMenu";
 import { getCliArgs } from "./services/fileService";
 import "./App.css";
 
@@ -46,6 +47,7 @@ function AppContent() {
           </div>
         </div>
         <div className="marko-header-actions">
+          <ExportMenu />
           <ThemeToggle />
         </div>
       </header>
