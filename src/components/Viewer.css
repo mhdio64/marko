@@ -51,6 +51,23 @@
   cursor: not-allowed;
 }
 
+.viewer-edit-toggle-btn {
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-fg-default, #1f2328);
+  background-color: #ffffff;
+  border: 1px solid var(--color-border-default, #d0d7de);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.viewer-edit-toggle-btn:hover {
+  background-color: #f3f4f6;
+  border-color: #bbc0c4;
+}
+
 .viewer-error-banner {
   padding: 10px 16px;
   background-color: #ffebe9;
