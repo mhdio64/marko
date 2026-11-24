@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import App from "./App";
+import * as tauriCore from "@tauri-apps/api/core";
 
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: vi.fn(),
@@ -10,6 +11,7 @@ describe("App Desktop Shell", () => {
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.removeAttribute("data-theme");
+    vi.clearAllMocks();
   });
 
   it("mounts application window, renders Marko brand header, and includes ThemeToggle", () => {
@@ -22,6 +24,13 @@ describe("App Desktop Shell", () => {
     expect(screen.getByRole("button", { name: /light/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /dark/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /auto/i })).toBeInTheDocument();
+
+    // TabBar should be rendered
+    expect(screen.getByRole("tablist", { name: /open documents/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("Untitled 1");
+
+    // Sidebar should be rendered
+    expect(screen.getByRole("complementary", { name: /workspace sidebar/i })).toBeInTheDocument();
   });
 
   it("allows switching theme mode from the header", () => {
@@ -36,5 +45,55 @@ describe("App Desktop Shell", () => {
     fireEvent.click(lightBtn);
 
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+  });
+
+  it("toggles sidebar visibility when toggle button is clicked", () => {
+    const { container } = render(<App />);
+
+    const sidebar = container.querySelector(".marko-sidebar");
+    expect(sidebar).toHaveClass("open");
+
+    const toggleBtn = screen.getByRole("button", { name: /toggle sidebar/i });
+    fireEvent.click(toggleBtn);
+
+    expect(sidebar).toHaveClass("collapsed");
+
+    fireEvent.click(toggleBtn);
+    expect(sidebar).toHaveClass("open");
+  });
+
+  it("supports creating new tabs and switching between them", () => {
+    render(<App />);
+
+    const newTabBtn = screen.getByRole("button", { name: /new tab/i });
+    fireEvent.click(newTabBtn);
+
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs).toHaveLength(2);
+    expect(tabs[1]).toHaveTextContent("Untitled 2");
+    expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+
+    // Switch back to Untitled 1
+    fireEvent.click(tabs[0]);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    expect(tabs[1]).toHaveAttribute("aria-selected", "false");
+  });
+
+  it("automatically opens files passed via CLI startup arguments", async () => {
+    vi.mocked(tauriCore.invoke).mockImplementation((cmd) => {
+      if (cmd === "get_cli_args") {
+        return Promise.resolve(["C:/notes/startup.md"]);
+      }
+      if (cmd === "read_file_content") {
+        return Promise.resolve("# Content from startup argument");
+      }
+      return Promise.resolve(undefined);
+    });
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("startup.md");
+    });
   });
 });

@@ -24,3 +24,30 @@ export async function saveFileAtomic(path: string, content: string): Promise<voi
     throw error;
   }
 }
+
+/**
+ * Scans a directory for markdown files (.md / .markdown) via Tauri IPC command.
+ * @param path Absolute or relative path to the directory.
+ * @returns Array of file paths found.
+ */
+export async function listDirectoryFiles(path: string): Promise<string[]> {
+  try {
+    return await invoke<string[]>("list_directory_files", { path });
+  } catch (error) {
+    if (typeof error === "string") {
+      throw new Error(error);
+    }
+    throw error;
+  }
+}
+
+/**
+ * Gets command-line arguments passed to the application on startup.
+ */
+export async function getCliArgs(): Promise<string[]> {
+  try {
+    return await invoke<string[]>("get_cli_args");
+  } catch {
+    return [];
+  }
+}

@@ -4,11 +4,11 @@
 
 **Blocked by:** 01: Core Desktop Shell & Basic Markdown Viewer, 02: In-Place Live Preview & Atomic Save
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Users can open multiple files in separate tabs within the same window and switch between them.
-- [ ] Unsaved modifications display a dirty indicator on the tab.
-- [ ] Double-clicking `.md` files in the operating system opens them in a new tab inside the running application.
-- [ ] Collapsible sidebar displays recently opened files and allows opening a directory workspace tree.
-- [ ] Closing tabs prompts to save changes if unsaved edits exist in manual save mode.
-- [ ] Integration tests verify multi-document switching and tab lifecycle.
+- [x] Users can open multiple files in separate tabs within the same window and switch between them.
+- [x] Unsaved modifications display a dirty indicator on the tab.
+- [x] Double-clicking `.md` files in the operating system opens them in a new tab inside the running application.
+- [x] Collapsible sidebar displays recently opened files and allows opening a directory workspace tree.
+- [x] Closing tabs prompts to save changes if unsaved edits exist in manual save mode.
+- [x] Integration tests verify multi-document switching and tab lifecycle.
