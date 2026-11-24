@@ -19,6 +19,9 @@ describe("App Desktop Shell", () => {
     expect(screen.getByText("Marko")).toBeInTheDocument();
     expect(screen.getByTestId("viewer-content")).toBeInTheDocument();
 
+    // ExportMenu should be rendered in the header
+    expect(screen.getByRole("button", { name: /export document/i })).toBeInTheDocument();
+
     // ThemeToggle should be rendered in the header
     expect(screen.getByRole("group", { name: /theme selection/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /light/i })).toBeInTheDocument();

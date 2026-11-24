@@ -4,9 +4,9 @@
 
 **Blocked by:** 03: Bundled Dastkhat Typography & GitHub Themes, 04: Per-Block Bidirectional Auto-Direction (BiDi Engine)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Single-click PDF export produces a document preserving Dastkhat typography, RTL alignment, and table styles.
-- [ ] HTML export produces a self-contained `.html` file with inlined styles and base64/local fonts.
-- [ ] "Copy as Formatted HTML" command places rich rendered markup onto the system clipboard for external app pasting.
-- [ ] Automated tests verify export command execution and HTML payload generation.
+- [x] Single-click PDF export produces a document preserving Dastkhat typography, RTL alignment, and table styles.
+- [x] HTML export produces a self-contained `.html` file with inlined styles and base64/local fonts.
+- [x] "Copy as Formatted HTML" command places rich rendered markup onto the system clipboard for external app pasting.
+- [x] Automated tests verify export command execution and HTML payload generation.

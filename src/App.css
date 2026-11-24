@@ -130,3 +130,99 @@ body, html, #root {
   color: var(--color-fg-muted, #656d76);
   font-size: 14px;
 }
+
+/* ==========================================================================
+   Print-to-PDF Media Stylesheet
+   - Exact color fidelity (print-color-adjust: exact)
+   - Hides application shell, header, sidebar, toolbars, buttons
+   - Clean page breaks
+   - Preserves RTL direction and Dastkhat font
+   ========================================================================== */
+
+@media print {
+  /* Hide application controls, toolbars, and chrome */
+  .marko-header,
+  .marko-sidebar,
+  .tab-bar,
+  .editor-toolbar,
+  .viewer-toolbar,
+  .export-menu-container,
+  .save-indicator,
+  .frontmatter-actions,
+  .export-toast,
+  button,
+  input,
+  textarea {
+    display: none !important;
+  }
+
+  /* Reset document flow for full-page printing */
+  html,
+  body,
+  #root,
+  .marko-app,
+  .marko-main,
+  .marko-workspace,
+  .marko-workspace-body,
+  .marko-viewer,
+  .viewer-content-container,
+  .marko-editor,
+  .editor-body,
+  .editor-live-container {
+    height: auto !important;
+    width: 100% !important;
+    overflow: visible !important;
+    position: static !important;
+    background-color: #ffffff !important;
+    color: #1f2328 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Exact color adjustment across WebKit / Chromium */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Page margins and layout */
+  @page {
+    margin: 15mm;
+    size: auto;
+  }
+
+  /* Page breaks optimization */
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  table, pre, blockquote, .callout {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Strict RTL and Dastkhat typography preservation */
+  [dir="rtl"] {
+    direction: rtl !important;
+    text-align: right !important;
+    font-family: var(--font-sans) !important;
+  }
+
+  [dir="ltr"] {
+    direction: ltr !important;
+    text-align: left !important;
+  }
+
+  pre, code {
+    direction: ltr !important;
+    text-align: left !important;
+    font-family: var(--font-mono) !important;
+  }
+}
+
