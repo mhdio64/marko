@@ -208,3 +208,84 @@
   color: inherit;
   font-family: inherit;
 }
+
+/* ==========================================================================
+   BiDi (Bidirectional) Direction Styling
+   ========================================================================== */
+
+/* RTL Block elements */
+.tiptap-content .ProseMirror [dir="rtl"],
+[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: isolate;
+  font-family: var(--font-sans);
+}
+
+/* LTR Block elements */
+.tiptap-content .ProseMirror [dir="ltr"],
+[dir="ltr"] {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+
+/* RTL Blockquotes: border on right side instead of left */
+.tiptap-content .ProseMirror blockquote[dir="rtl"],
+blockquote[dir="rtl"] {
+  border-left: none;
+  border-right: 0.25em solid var(--color-border-default, #d0d7de);
+  padding: 0 1em 0 0;
+  margin: 0 0 16px 0;
+}
+
+/* RTL Lists: list markers on right side */
+.tiptap-content .ProseMirror ul[dir="rtl"],
+.tiptap-content .ProseMirror ol[dir="rtl"],
+ul[dir="rtl"],
+ol[dir="rtl"] {
+  padding-left: 0;
+  padding-right: 2em;
+}
+
+.tiptap-content .ProseMirror li[dir="rtl"],
+li[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: isolate;
+}
+
+/* Code blocks and inline code MUST remain strictly LTR even within or adjacent to RTL blocks */
+.tiptap-content .ProseMirror pre,
+.tiptap-content .ProseMirror pre[dir="ltr"],
+.tiptap-content .ProseMirror pre[dir="rtl"],
+.tiptap-content .ProseMirror [dir="rtl"] pre,
+.tiptap-content .ProseMirror [dir="rtl"] code,
+.tiptap-content .ProseMirror code,
+pre,
+code {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate;
+  font-family: var(--font-mono);
+}
+
+.tiptap-content .ProseMirror pre code,
+[dir="rtl"] pre code {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate;
+}
+
+/* Direction toggle button in toolbar */
+.direction-toggle-btn {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.direction-toggle-btn.is-rtl {
+  color: var(--color-accent-fg, #0969da);
+  border-color: var(--color-accent-emphasis, #0969da);
+  background-color: var(--color-accent-subtle, #ddf4ff);
+}
+

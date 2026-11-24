@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "tiptap-markdown";
+import { BidiDirection } from "../extensions/BidiDirection";
+import { detectDirection } from "../utils/bidi";
 import { saveFileAtomic } from "../services/fileService";
 import "./Editor.css";
 
@@ -31,11 +33,38 @@ export const Editor: React.FC<EditorProps> = ({
     initialContent ? "saved" : "idle"
   );
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [activeDirection, setActiveDirection] = useState<"rtl" | "ltr">("ltr");
 
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestContentRef = useRef(initialContent);
   const filePathRef = useRef(filePath);
   filePathRef.current = filePath;
+
+  const updateActiveDirection = useCallback((ed: any) => {
+    if (!ed || ed.isDestroyed) return;
+    const { selection, doc } = ed.state;
+    let dir: "rtl" | "ltr" | null = null;
+    doc.nodesBetween(selection.from, selection.to, (node: any) => {
+      if (
+        ["paragraph", "heading", "blockquote", "listItem", "codeBlock"].includes(
+          node.type.name
+        )
+      ) {
+        if (node.type.name === "codeBlock") {
+          dir = "ltr";
+          return false;
+        }
+        if (node.attrs.dir === "rtl" || node.attrs.dir === "ltr") {
+          dir = node.attrs.dir;
+          return false;
+        }
+        const detected = detectDirection(node.textContent || "");
+        dir = detected === "rtl" ? "rtl" : "ltr";
+        return false;
+      }
+    });
+    setActiveDirection(dir || "ltr");
+  }, []);
 
   const updateSaveStatus = useCallback(
     (status: SaveStatus) => {
@@ -89,6 +118,10 @@ export const Editor: React.FC<EditorProps> = ({
         transformPastedText: true,
         transformCopiedText: true,
       }),
+      BidiDirection.configure({
+        types: ["paragraph", "heading", "blockquote", "listItem", "codeBlock"],
+        defaultDirection: "auto",
+      }),
     ],
     content: initialContent,
     onUpdate: ({ editor }) => {
@@ -100,6 +133,13 @@ export const Editor: React.FC<EditorProps> = ({
       setSourceContent(md);
       onContentChange?.(md);
       triggerDebouncedSave(md);
+      updateActiveDirection(editor);
+    },
+    onSelectionUpdate: ({ editor }) => {
+      updateActiveDirection(editor);
+    },
+    onTransaction: ({ editor }) => {
+      updateActiveDirection(editor);
     },
   });
 
@@ -117,12 +157,13 @@ export const Editor: React.FC<EditorProps> = ({
         if (currentMd !== initialContent) {
           editor.commands.setContent(initialContent);
         }
+        updateActiveDirection(editor);
       }
       if (filePath) {
         updateSaveStatus("saved");
       }
     }
-  }, [initialContent, editor, filePath, updateSaveStatus]);
+  }, [initialContent, editor, filePath, updateSaveStatus, updateActiveDirection]);
 
   useEffect(() => {
     return () => {
@@ -159,9 +200,20 @@ export const Editor: React.FC<EditorProps> = ({
         e.preventDefault();
         e.stopPropagation();
         toggleMode();
+      } else if (
+        (e.ctrlKey || e.metaKey) &&
+        e.shiftKey &&
+        (e.key === "D" || e.key === "d" || e.key === "X" || e.key === "x")
+      ) {
+        if (mode === "live" && editor && !editor.isDestroyed) {
+          e.preventDefault();
+          e.stopPropagation();
+          editor.chain().focus().toggleBlockDirection().run();
+          updateActiveDirection(editor);
+        }
       }
     },
-    [toggleMode]
+    [toggleMode, mode, editor, updateActiveDirection]
   );
 
   const handleSourceChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -255,6 +307,19 @@ export const Editor: React.FC<EditorProps> = ({
               >
                 &lt;/&gt;
               </button>
+              <button
+                type="button"
+                data-testid="direction-toggle-btn"
+                className={`format-btn direction-toggle-btn ${activeDirection === "rtl" ? "is-rtl" : ""}`}
+                onClick={() => {
+                  editor.chain().focus().toggleBlockDirection().run();
+                  updateActiveDirection(editor);
+                }}
+                title={`Toggle Direction (Ctrl+Shift+D) - Current: ${activeDirection.toUpperCase()}`}
+                aria-label={`Toggle Direction - Current: ${activeDirection.toUpperCase()}`}
+              >
+                {activeDirection === "rtl" ? "⇄ RTL" : "⇄ LTR"}
+              </button>
             </div>
           )}
         </div>
@@ -284,6 +349,7 @@ export const Editor: React.FC<EditorProps> = ({
             <textarea
               data-testid="editor-source-textarea"
               className="editor-source-textarea"
+              dir="auto"
               value={sourceContent}
               onChange={handleSourceChange}
               placeholder="Type markdown here..."
