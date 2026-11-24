@@ -1,0 +1,41 @@
+# Marko
+
+Cross-platform high-performance Markdown viewer and editor with first-class Persian bidirectional support.
+
+## Language
+
+**Live Preview**:
+In-place visual editing mode where Markdown syntax renders formatted elements directly in the document.
+_Avoid_: WYSIWYG, Split View
+
+**Source Mode**:
+Plain text editing mode displaying raw unrendered Markdown formatting syntax.
+_Avoid_: Raw mode, Code view
+
+**Block**:
+An isolated document node (such as a paragraph, heading, table, list item, or code fence) with independent layout and text direction.
+_Avoid_: Section, element
+
+**Auto-Direction**:
+Automatic detection and assignment of text direction (RTL or LTR) to a block based on its first strong Unicode character.
+_Avoid_: Auto-align, text flipping
+
+**Smart Paste**:
+Pipeline that converts structured HTML/rich-text clipboard data into clean GitHub-Flavored Markdown while preserving tables, code blocks, and language tags.
+_Avoid_: Rich paste, format preservation
+
+**Visual Table**:
+An interactive table node inside Live Preview supporting in-place row and column manipulations that serializes to GitHub Flavored Markdown syntax.
+_Avoid_: Grid, spreadsheet
+
+**Atomic Save**:
+File persistence mechanism executing in the Rust backend that writes to a temporary file before atomically replacing the target file to prevent data loss.
+_Avoid_: Direct write, buffer dump
+
+**GitHub Callout**:
+A specialized blockquote alert formatted according to GitHub standards (`NOTE`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION`) with distinct accents and icons.
+_Avoid_: Admonition, alert box
+
+**Frontmatter Card**:
+A dedicated collapsible card rendered at the document head displaying and editing YAML frontmatter parameters.
+_Avoid_: Header block, meta table
