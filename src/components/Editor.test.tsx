@@ -185,4 +185,75 @@ Here is **bold** text and *italic* text.
     expect(textarea.value).toContain("*italic*");
     expect(textarea.value).toContain("List item 1");
   });
+
+  describe("BiDi Direction integration in Editor", () => {
+    it("automatically assigns dir='rtl' to Persian content and dir='ltr' to English content in Live Preview", () => {
+      const bidiContent = `# تیتر فارسی
+
+سلام به همه کاربران مارکو!
+
+This is an English paragraph.
+
+\`\`\`javascript
+const x = 10;
+\`\`\`
+`;
+      const { container } = render(
+        <Editor initialContent={bidiContent} filePath="bidi.md" />
+      );
+
+      const h1 = container.querySelector("h1");
+      expect(h1).toHaveAttribute("dir", "rtl");
+
+      const paragraphs = container.querySelectorAll("p");
+      expect(paragraphs.length).toBeGreaterThanOrEqual(2);
+      expect(paragraphs[0]).toHaveAttribute("dir", "rtl");
+      expect(paragraphs[1]).toHaveAttribute("dir", "ltr");
+
+      const pre = container.querySelector("pre");
+      expect(pre).toHaveAttribute("dir", "ltr");
+    });
+
+    it("displays direction toggle button in toolbar and updates on click", async () => {
+      render(
+        <Editor
+          initialContent="سلام دنیا"
+          filePath="toggle.md"
+        />
+      );
+
+      const toggleBtn = screen.getByTestId("direction-toggle-btn");
+      expect(toggleBtn).toBeInTheDocument();
+      expect(toggleBtn).toHaveTextContent(/RTL/i);
+
+      // Click to toggle to LTR
+      fireEvent.click(toggleBtn);
+      expect(toggleBtn).toHaveTextContent(/LTR/i);
+
+      // Click to toggle back to RTL
+      fireEvent.click(toggleBtn);
+      expect(toggleBtn).toHaveTextContent(/RTL/i);
+    });
+
+    it("toggles block direction with Ctrl+Shift+D keyboard shortcut", () => {
+      const { container } = render(
+        <Editor
+          initialContent="سلام دنیا"
+          filePath="shortcut-dir.md"
+        />
+      );
+
+      const toggleBtn = screen.getByTestId("direction-toggle-btn");
+      expect(toggleBtn).toHaveTextContent(/RTL/i);
+
+      // Press Ctrl+Shift+D
+      fireEvent.keyDown(container.firstChild as Element, {
+        key: "D",
+        ctrlKey: true,
+        shiftKey: true,
+      });
+
+      expect(toggleBtn).toHaveTextContent(/LTR/i);
+    });
+  });
 });
