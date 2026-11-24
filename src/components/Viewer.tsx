@@ -7,6 +7,7 @@ export interface ViewerProps {
   filePath?: string;
   initialContent?: string;
   onContentChange?: (content: string) => void;
+  onFileLoaded?: (filePath: string, content: string) => void;
   defaultEditing?: boolean;
 }
 
@@ -14,6 +15,7 @@ export const Viewer: React.FC<ViewerProps> = ({
   filePath,
   initialContent = "",
   onContentChange,
+  onFileLoaded,
   defaultEditing = false,
 }) => {
   const [currentPath, setCurrentPath] = useState(filePath || "");
@@ -31,6 +33,7 @@ export const Viewer: React.FC<ViewerProps> = ({
         const text = await readFileContent(path);
         setContent(text);
         onContentChange?.(text);
+        onFileLoaded?.(path, text);
       } catch (err: unknown) {
         const message =
           typeof err === "string"
