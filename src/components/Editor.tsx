@@ -3,6 +3,7 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "tiptap-markdown";
 import { BidiDirection } from "../extensions/BidiDirection";
+import { SmartPaste } from "../extensions/SmartPaste";
 import { detectDirection } from "../utils/bidi";
 import { saveFileAtomic } from "../services/fileService";
 import "./Editor.css";
@@ -122,6 +123,7 @@ export const Editor: React.FC<EditorProps> = ({
         types: ["paragraph", "heading", "blockquote", "listItem", "codeBlock"],
         defaultDirection: "auto",
       }),
+      SmartPaste,
     ],
     content: initialContent,
     onUpdate: ({ editor }) => {
