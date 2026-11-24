@@ -4,10 +4,10 @@
 
 **Blocked by:** 02: In-Place Live Preview & Atomic Save
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Blockquotes formatted as `> [!TYPE]` render as styled GitHub callouts with distinct color borders and icons.
-- [ ] Task lists render as clickable interactive checkboxes that toggle checked state in the Markdown source.
-- [ ] Math expressions (`$math$` and `$$math$$`) render visual LaTeX formulas via KaTeX, revealing raw syntax on focus.
-- [ ] YAML frontmatter at document top displays as a clean, collapsible Frontmatter Card.
-- [ ] Automated tests verify parsing, rendering, and serialization of callouts, tasks, math, and frontmatter.
+- [x] Blockquotes formatted as `> [!TYPE]` render as styled GitHub callouts with distinct color borders and icons.
+- [x] Task lists render as clickable interactive checkboxes that toggle checked state in the Markdown source.
+- [x] Math expressions (`$math$` and `$$math$$`) render visual LaTeX formulas via KaTeX, revealing raw syntax on focus.
+- [x] YAML frontmatter at document top displays as a clean, collapsible Frontmatter Card.
+- [x] Automated tests verify parsing, rendering, and serialization of callouts, tasks, math, and frontmatter.

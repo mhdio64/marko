@@ -5,9 +5,14 @@ import { Markdown } from "tiptap-markdown";
 import { BidiDirection } from "../extensions/BidiDirection";
 import { SmartPaste } from "../extensions/SmartPaste";
 import { Table, TableRow, TableCell, TableHeader } from "../extensions/Table";
+import { Callout } from "../extensions/Callout";
+import { TaskList, TaskItem } from "../extensions/TaskList";
+import { MathInline, MathBlock } from "../extensions/Math";
+import { Frontmatter } from "../extensions/Frontmatter";
 import { detectDirection } from "../utils/bidi";
 import { saveFileAtomic } from "../services/fileService";
 import "./Editor.css";
+import "../styles/extendedSyntax.css";
 
 export interface EditorProps {
   filePath?: string;
@@ -58,9 +63,11 @@ export const Editor: React.FC<EditorProps> = ({
           "codeBlock",
           "tableCell",
           "tableHeader",
+          "callout",
+          "taskItem",
         ].includes(node.type.name)
       ) {
-        if (node.type.name === "codeBlock") {
+        if (node.type.name === "codeBlock" || node.type.name === "mathBlock") {
           dir = "ltr";
           return false;
         }
@@ -123,6 +130,17 @@ export const Editor: React.FC<EditorProps> = ({
       StarterKit.configure({
         heading: { levels: [1, 2, 3, 4, 5, 6] },
       }),
+      Callout,
+      TaskList,
+      TaskItem.configure({
+        nested: true,
+        HTMLAttributes: {
+          "data-type": "taskItem",
+        },
+      }),
+      MathInline,
+      MathBlock,
+      Frontmatter,
       Table.configure({
         resizable: true,
       }),
@@ -143,6 +161,8 @@ export const Editor: React.FC<EditorProps> = ({
           "codeBlock",
           "tableCell",
           "tableHeader",
+          "callout",
+          "taskItem",
         ],
         defaultDirection: "auto",
       }),
