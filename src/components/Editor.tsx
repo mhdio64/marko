@@ -1,0 +1,298 @@
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import { Markdown } from "tiptap-markdown";
+import { saveFileAtomic } from "../services/fileService";
+import "./Editor.css";
+
+export interface EditorProps {
+  filePath?: string;
+  initialContent?: string;
+  onContentChange?: (content: string) => void;
+  debounceMs?: number;
+  onSave?: (savedContent: string) => void;
+  onSaveStatusChange?: (status: "idle" | "saving" | "saved" | "error") => void;
+}
+
+export type EditorMode = "live" | "source";
+export type SaveStatus = "idle" | "saving" | "saved" | "error";
+
+export const Editor: React.FC<EditorProps> = ({
+  filePath,
+  initialContent = "",
+  onContentChange,
+  debounceMs = 600,
+  onSave,
+  onSaveStatusChange,
+}) => {
+  const [mode, setMode] = useState<EditorMode>("live");
+  const [sourceContent, setSourceContent] = useState(initialContent);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>(
+    initialContent ? "saved" : "idle"
+  );
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestContentRef = useRef(initialContent);
+  const filePathRef = useRef(filePath);
+  filePathRef.current = filePath;
+
+  const updateSaveStatus = useCallback(
+    (status: SaveStatus) => {
+      setSaveStatus(status);
+      onSaveStatusChange?.(status);
+    },
+    [onSaveStatusChange]
+  );
+
+  const triggerDebouncedSave = useCallback(
+    (contentToSave: string) => {
+      latestContentRef.current = contentToSave;
+
+      if (!filePathRef.current) {
+        updateSaveStatus("idle");
+        return;
+      }
+
+      updateSaveStatus("saving");
+      setSaveError(null);
+
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+      }
+
+      saveTimerRef.current = setTimeout(async () => {
+        const path = filePathRef.current;
+        if (!path) return;
+        try {
+          await saveFileAtomic(path, latestContentRef.current);
+          updateSaveStatus("saved");
+          onSave?.(latestContentRef.current);
+        } catch (err: unknown) {
+          updateSaveStatus("error");
+          const msg =
+            err instanceof Error ? err.message : "Failed to save file";
+          setSaveError(msg);
+        }
+      }, debounceMs);
+    },
+    [debounceMs, onSave, updateSaveStatus]
+  );
+
+  const editor = useEditor({
+    extensions: [
+      StarterKit.configure({
+        heading: { levels: [1, 2, 3, 4, 5, 6] },
+      }),
+      Markdown.configure({
+        html: false,
+        transformPastedText: true,
+        transformCopiedText: true,
+      }),
+    ],
+    content: initialContent,
+    onUpdate: ({ editor }) => {
+      const markdownStorage = (editor.storage as Record<string, any>).markdown;
+      const md =
+        typeof markdownStorage?.getMarkdown === "function"
+          ? markdownStorage.getMarkdown()
+          : editor.getText();
+      setSourceContent(md);
+      onContentChange?.(md);
+      triggerDebouncedSave(md);
+    },
+  });
+
+  // Synchronize when initialContent prop changes from outside
+  useEffect(() => {
+    if (initialContent !== undefined) {
+      setSourceContent(initialContent);
+      latestContentRef.current = initialContent;
+      if (editor && !editor.isDestroyed) {
+        const markdownStorage = (editor.storage as Record<string, any>).markdown;
+        const currentMd =
+          typeof markdownStorage?.getMarkdown === "function"
+            ? markdownStorage.getMarkdown()
+            : "";
+        if (currentMd !== initialContent) {
+          editor.commands.setContent(initialContent);
+        }
+      }
+      if (filePath) {
+        updateSaveStatus("saved");
+      }
+    }
+  }, [initialContent, editor, filePath, updateSaveStatus]);
+
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+      }
+    };
+  }, []);
+
+  const toggleMode = useCallback(() => {
+    setMode((prevMode) => {
+      if (prevMode === "live") {
+        if (editor && !editor.isDestroyed) {
+          const markdownStorage = (editor.storage as Record<string, any>).markdown;
+          const md =
+            typeof markdownStorage?.getMarkdown === "function"
+              ? markdownStorage.getMarkdown()
+              : editor.getText();
+          setSourceContent(md);
+        }
+        return "source";
+      } else {
+        if (editor && !editor.isDestroyed) {
+          editor.commands.setContent(sourceContent);
+        }
+        return "live";
+      }
+    });
+  }, [editor, sourceContent]);
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "/") {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleMode();
+      }
+    },
+    [toggleMode]
+  );
+
+  const handleSourceChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const newContent = e.target.value;
+    setSourceContent(newContent);
+    onContentChange?.(newContent);
+    triggerDebouncedSave(newContent);
+  };
+
+  return (
+    <div
+      className="marko-editor"
+      data-testid="marko-editor"
+      onKeyDown={handleKeyDown}
+      tabIndex={0}
+    >
+      <header className="editor-toolbar">
+        <div className="editor-toolbar-actions">
+          <button
+            type="button"
+            className="editor-toolbar-btn mode-toggle-btn"
+            onClick={toggleMode}
+            title="Toggle Live Preview / Source Mode (Ctrl+/)"
+          >
+            {mode === "live" ? "Source Mode (Ctrl+/)" : "Live Preview (Ctrl+/)"}
+          </button>
+
+          {mode === "live" && editor && (
+            <div className="editor-format-group" role="toolbar" aria-label="Formatting options">
+              <button
+                type="button"
+                className={`format-btn ${editor.isActive("bold") ? "is-active" : ""}`}
+                onClick={() => editor.chain().focus().toggleBold().run()}
+                title="Bold"
+              >
+                <strong>B</strong>
+              </button>
+              <button
+                type="button"
+                className={`format-btn ${editor.isActive("italic") ? "is-active" : ""}`}
+                onClick={() => editor.chain().focus().toggleItalic().run()}
+                title="Italic"
+              >
+                <em>I</em>
+              </button>
+              <button
+                type="button"
+                className={`format-btn ${editor.isActive("heading", { level: 1 }) ? "is-active" : ""}`}
+                onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+                title="Heading 1"
+              >
+                H1
+              </button>
+              <button
+                type="button"
+                className={`format-btn ${editor.isActive("heading", { level: 2 }) ? "is-active" : ""}`}
+                onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+                title="Heading 2"
+              >
+                H2
+              </button>
+              <button
+                type="button"
+                className={`format-btn ${editor.isActive("bulletList") ? "is-active" : ""}`}
+                onClick={() => editor.chain().focus().toggleBulletList().run()}
+                title="Bullet List"
+              >
+                • List
+              </button>
+              <button
+                type="button"
+                className={`format-btn ${editor.isActive("orderedList") ? "is-active" : ""}`}
+                onClick={() => editor.chain().focus().toggleOrderedList().run()}
+                title="Numbered List"
+              >
+                1. List
+              </button>
+              <button
+                type="button"
+                className={`format-btn ${editor.isActive("blockquote") ? "is-active" : ""}`}
+                onClick={() => editor.chain().focus().toggleBlockquote().run()}
+                title="Blockquote"
+              >
+                “ Quote
+              </button>
+              <button
+                type="button"
+                className={`format-btn ${editor.isActive("codeBlock") ? "is-active" : ""}`}
+                onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+                title="Code Block"
+              >
+                &lt;/&gt;
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="editor-status-bar">
+          <span
+            data-testid="save-indicator"
+            role="status"
+            className={`save-indicator status-${saveStatus}`}
+            title={saveError || undefined}
+          >
+            {saveStatus === "saving" && "Saving..."}
+            {saveStatus === "saved" && "Saved"}
+            {saveStatus === "error" && "Save Error"}
+            {saveStatus === "idle" && ""}
+          </span>
+        </div>
+      </header>
+
+      <main className="editor-body">
+        {mode === "live" ? (
+          <div className="editor-live-container" data-testid="editor-live-preview">
+            <EditorContent editor={editor} className="tiptap-content" />
+          </div>
+        ) : (
+          <div className="editor-source-container">
+            <textarea
+              data-testid="editor-source-textarea"
+              className="editor-source-textarea"
+              value={sourceContent}
+              onChange={handleSourceChange}
+              placeholder="Type markdown here..."
+              spellCheck={false}
+              autoFocus
+            />
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};

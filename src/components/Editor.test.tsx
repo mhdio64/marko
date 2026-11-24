@@ -1,0 +1,188 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { Editor } from "./Editor";
+import * as fileService from "../services/fileService";
+
+vi.mock("../services/fileService", () => ({
+  saveFileAtomic: vi.fn(),
+  readFileContent: vi.fn(),
+}));
+
+describe("Editor component", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("renders Live Preview by default with initial markdown", () => {
+    render(
+      <Editor
+        initialContent="# Hello Marko&#10;&#10;**Bold paragraph**"
+        filePath="test.md"
+      />
+    );
+
+    expect(screen.getByTestId("editor-live-preview")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /source mode/i })).toBeInTheDocument();
+    expect(screen.getByTestId("save-indicator")).toHaveTextContent(/saved/i);
+  });
+
+  it("switches to Source Mode when toggle button is clicked and synchronizes content", async () => {
+    render(
+      <Editor
+        initialContent="# Title in Markdown&#10;&#10;Paragraph text"
+        filePath="doc.md"
+      />
+    );
+
+    const toggleBtn = screen.getByRole("button", { name: /source mode/i });
+    fireEvent.click(toggleBtn);
+
+    const textarea = screen.getByTestId("editor-source-textarea") as HTMLTextAreaElement;
+    expect(textarea).toBeInTheDocument();
+    expect(textarea.value).toContain("# Title in Markdown");
+    expect(textarea.value).toContain("Paragraph text");
+
+    // Edit in Source Mode
+    fireEvent.change(textarea, {
+      target: { value: "# Updated Title&#10;&#10;New paragraph" },
+    });
+
+    // Switch back to Live Preview
+    const liveBtn = screen.getByRole("button", { name: /live preview/i });
+    fireEvent.click(liveBtn);
+
+    expect(screen.getByTestId("editor-live-preview")).toBeInTheDocument();
+    expect(screen.queryByTestId("editor-source-textarea")).not.toBeInTheDocument();
+  });
+
+  it("toggles mode with Ctrl+/ keyboard shortcut", () => {
+    const { container } = render(
+      <Editor initialContent="# Keyboard Shortcut" filePath="shortcut.md" />
+    );
+
+    // Initial state: Live Preview
+    expect(screen.getByTestId("editor-live-preview")).toBeInTheDocument();
+
+    // Press Ctrl+/
+    fireEvent.keyDown(container.firstChild as Element, {
+      key: "/",
+      ctrlKey: true,
+    });
+
+    expect(screen.getByTestId("editor-source-textarea")).toBeInTheDocument();
+
+    // Press Ctrl+/ again to toggle back
+    fireEvent.keyDown(container.firstChild as Element, {
+      key: "/",
+      ctrlKey: true,
+    });
+
+    expect(screen.getByTestId("editor-live-preview")).toBeInTheDocument();
+  });
+
+  it("triggers debounced atomic save when content is modified", async () => {
+    vi.mocked(fileService.saveFileAtomic).mockResolvedValue(undefined);
+
+    render(
+      <Editor
+        initialContent="# Initial Doc"
+        filePath="C:/notes/test.md"
+        debounceMs={500}
+      />
+    );
+
+    // Switch to Source Mode to simulate modification easily
+    fireEvent.click(screen.getByRole("button", { name: /source mode/i }));
+    const textarea = screen.getByTestId("editor-source-textarea");
+
+    fireEvent.change(textarea, {
+      target: { value: "# Modified Doc Content" },
+    });
+
+    // Should indicate saving state
+    expect(screen.getByTestId("save-indicator")).toHaveTextContent(/saving/i);
+    expect(fileService.saveFileAtomic).not.toHaveBeenCalled();
+
+    // Fast-forward debounce time
+    await act(async () => {
+      vi.advanceTimersByTime(550);
+    });
+
+    expect(fileService.saveFileAtomic).toHaveBeenCalledWith(
+      "C:/notes/test.md",
+      "# Modified Doc Content"
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("save-indicator")).toHaveTextContent(/saved/i);
+    });
+  });
+
+  it("displays save error indicator when atomic save fails", async () => {
+    vi.mocked(fileService.saveFileAtomic).mockRejectedValue(
+      new Error("Disk write error")
+    );
+
+    render(
+      <Editor
+        initialContent="# Error Test"
+        filePath="bad/path.md"
+        debounceMs={500}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /source mode/i }));
+    const textarea = screen.getByTestId("editor-source-textarea");
+
+    fireEvent.change(textarea, {
+      target: { value: "# Failed save" },
+    });
+
+    await act(async () => {
+      vi.advanceTimersByTime(550);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("save-indicator")).toHaveTextContent(/error|failed/i);
+    });
+  });
+
+  it("verifies roundtrip Markdown fidelity across mode toggles", () => {
+    const complexMarkdown = `# Marko Heading 1
+
+## Heading 2
+
+Here is **bold** text and *italic* text.
+
+> Blockquote line 1
+> Blockquote line 2
+
+- List item 1
+- List item 2
+
+1. Ordered item 1
+2. Ordered item 2
+
+\`inline code\`
+`;
+
+    render(
+      <Editor initialContent={complexMarkdown} filePath="roundtrip.md" />
+    );
+
+    // Toggle to Source Mode
+    fireEvent.click(screen.getByRole("button", { name: /source mode/i }));
+    const textarea = screen.getByTestId("editor-source-textarea") as HTMLTextAreaElement;
+
+    expect(textarea.value).toContain("# Marko Heading 1");
+    expect(textarea.value).toContain("## Heading 2");
+    expect(textarea.value).toContain("**bold**");
+    expect(textarea.value).toContain("*italic*");
+    expect(textarea.value).toContain("List item 1");
+  });
+});

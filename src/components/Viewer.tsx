@@ -1,20 +1,24 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { readFileContent } from "../services/fileService";
+import { Editor } from "./Editor";
 import "./Viewer.css";
 
 export interface ViewerProps {
   filePath?: string;
   initialContent?: string;
   onContentChange?: (content: string) => void;
+  defaultEditing?: boolean;
 }
 
 export const Viewer: React.FC<ViewerProps> = ({
   filePath,
   initialContent = "",
   onContentChange,
+  defaultEditing = false,
 }) => {
   const [currentPath, setCurrentPath] = useState(filePath || "");
   const [content, setContent] = useState(initialContent);
+  const [isEditing, setIsEditing] = useState(defaultEditing);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -78,6 +82,15 @@ export const Viewer: React.FC<ViewerProps> = ({
         >
           {isLoading ? "Opening..." : "Open"}
         </button>
+        {content && (
+          <button
+            type="button"
+            className="viewer-edit-toggle-btn"
+            onClick={() => setIsEditing(!isEditing)}
+          >
+            {isEditing ? "View Raw" : "Live Editor"}
+          </button>
+        )}
       </form>
 
       {error && (
@@ -88,7 +101,18 @@ export const Viewer: React.FC<ViewerProps> = ({
 
       <main className="viewer-content-container" data-testid="viewer-content">
         {content ? (
-          <pre className="viewer-markdown-raw">{content}</pre>
+          isEditing ? (
+            <Editor
+              filePath={currentPath}
+              initialContent={content}
+              onContentChange={(newText) => {
+                setContent(newText);
+                onContentChange?.(newText);
+              }}
+            />
+          ) : (
+            <pre className="viewer-markdown-raw">{content}</pre>
+          )
         ) : (
           <div className="viewer-empty-state">
             <p className="viewer-empty-title">No document opened</p>

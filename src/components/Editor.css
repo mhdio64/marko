@@ -1,0 +1,186 @@
+.marko-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--color-canvas-default, #ffffff);
+  color: var(--color-fg-default, #1f2328);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  outline: none;
+}
+
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background-color: var(--color-canvas-subtle, #f6f8fa);
+  border-bottom: 1px solid var(--color-border-default, #d0d7de);
+  gap: 12px;
+  user-select: none;
+}
+
+.editor-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.editor-toolbar-btn,
+.format-btn {
+  background: #ffffff;
+  border: 1px solid var(--color-border-default, #d0d7de);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-fg-default, #1f2328);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.editor-toolbar-btn:hover,
+.format-btn:hover {
+  background-color: #f3f4f6;
+  border-color: #bbc0c4;
+}
+
+.format-btn.is-active {
+  background-color: #e1e4e8;
+  border-color: #0969da;
+  color: #0969da;
+}
+
+.editor-format-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.editor-status-bar {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+}
+
+.save-indicator {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.save-indicator.status-saved {
+  color: #1a7f37;
+  background-color: #dafbe1;
+}
+
+.save-indicator.status-saving {
+  color: #9a6700;
+  background-color: #fff8c5;
+}
+
+.save-indicator.status-error {
+  color: #cf222e;
+  background-color: #ffebe9;
+}
+
+.editor-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.editor-live-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.editor-source-container {
+  flex: 1;
+  display: flex;
+  height: 100%;
+}
+
+.editor-source-textarea {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 24px;
+  border: none;
+  outline: none;
+  resize: none;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  background-color: var(--color-canvas-default, #ffffff);
+  color: var(--color-fg-default, #1f2328);
+}
+
+/* TipTap ProseMirror content styling */
+.tiptap-content {
+  outline: none;
+  min-height: 100%;
+}
+
+.tiptap-content .ProseMirror {
+  outline: none;
+  min-height: 300px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.tiptap-content .ProseMirror h1 {
+  font-size: 2em;
+  margin-top: 0.67em;
+  margin-bottom: 0.67em;
+  border-bottom: 1px solid var(--color-border-muted, #d8dee4);
+  padding-bottom: 0.3em;
+}
+
+.tiptap-content .ProseMirror h2 {
+  font-size: 1.5em;
+  margin-top: 0.83em;
+  margin-bottom: 0.83em;
+  border-bottom: 1px solid var(--color-border-muted, #d8dee4);
+  padding-bottom: 0.3em;
+}
+
+.tiptap-content .ProseMirror blockquote {
+  padding: 0 1em;
+  color: #57606a;
+  border-left: 0.25em solid #d0d7de;
+  margin: 0 0 16px 0;
+}
+
+.tiptap-content .ProseMirror ul,
+.tiptap-content .ProseMirror ol {
+  padding-left: 2em;
+  margin: 0 0 16px 0;
+}
+
+.tiptap-content .ProseMirror code {
+  padding: 0.2em 0.4em;
+  margin: 0;
+  font-size: 85%;
+  background-color: rgba(175, 184, 193, 0.2);
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+}
+
+.tiptap-content .ProseMirror pre {
+  padding: 16px;
+  overflow: auto;
+  font-size: 85%;
+  line-height: 1.45;
+  background-color: #f6f8fa;
+  border-radius: 6px;
+}

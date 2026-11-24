@@ -8,3 +8,19 @@ import { invoke } from "@tauri-apps/api/core";
 export async function readFileContent(path: string): Promise<string> {
   return invoke<string>("read_file_content", { path });
 }
+
+/**
+ * Saves file content atomically via Tauri IPC command.
+ * @param path Absolute or relative path to the file.
+ * @param content UTF-8 string content to write.
+ */
+export async function saveFileAtomic(path: string, content: string): Promise<void> {
+  try {
+    await invoke<void>("save_file_atomic", { path, content });
+  } catch (error) {
+    if (typeof error === "string") {
+      throw new Error(error);
+    }
+    throw error;
+  }
+}

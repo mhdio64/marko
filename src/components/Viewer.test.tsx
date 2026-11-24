@@ -74,4 +74,19 @@ describe("Viewer component", () => {
       expect(screen.getByTestId("viewer-content").textContent).toContain(mockContent);
     });
   });
+
+  it("toggles between raw view and Live Editor when toggle button is clicked", () => {
+    render(<Viewer initialContent="# Raw markdown" />);
+
+    expect(screen.getByRole("button", { name: /live editor/i })).toBeInTheDocument();
+    expect(screen.getByText("# Raw markdown")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /live editor/i }));
+
+    expect(screen.getByTestId("editor-live-preview")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /view raw/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /view raw/i }));
+    expect(screen.queryByTestId("editor-live-preview")).not.toBeInTheDocument();
+  });
 });
