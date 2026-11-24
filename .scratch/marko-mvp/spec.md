@@ -1,6 +1,6 @@
 # Specification: Marko – Cross-Platform Bidirectional Markdown Viewer and Editor
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
