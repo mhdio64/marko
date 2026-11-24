@@ -4,6 +4,9 @@
   height: 100%;
   width: 100%;
   box-sizing: border-box;
+  background-color: var(--color-canvas-default, #ffffff);
+  color: var(--color-fg-default, #1f2328);
+  font-family: var(--font-sans);
 }
 
 .viewer-toolbar {
@@ -23,10 +26,11 @@
   outline: none;
   background-color: var(--color-canvas-default, #ffffff);
   color: var(--color-fg-default, #1f2328);
+  font-family: var(--font-sans);
 }
 
 .viewer-path-input:focus {
-  border-color: #0969da;
+  border-color: var(--color-accent-emphasis, #0969da);
   box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.2);
 }
 
@@ -34,16 +38,17 @@
   padding: 6px 16px;
   font-size: 14px;
   font-weight: 500;
-  color: #ffffff;
-  background-color: #1f883d;
-  border: 1px solid rgba(31, 35, 40, 0.15);
+  color: var(--color-fg-on-emphasis, #ffffff);
+  background-color: var(--color-success-emphasis, #1f883d);
+  border: 1px solid var(--color-border-subtle, rgba(31, 35, 40, 0.15));
   border-radius: 6px;
   cursor: pointer;
   transition: background-color 0.2s;
+  font-family: var(--font-sans);
 }
 
 .viewer-open-btn:hover:not(:disabled) {
-  background-color: #1a7f37;
+  background-color: var(--color-success-fg, #1a7f37);
 }
 
 .viewer-open-btn:disabled {
@@ -56,24 +61,26 @@
   font-size: 14px;
   font-weight: 500;
   color: var(--color-fg-default, #1f2328);
-  background-color: #ffffff;
+  background-color: var(--color-canvas-default, #ffffff);
   border: 1px solid var(--color-border-default, #d0d7de);
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s;
+  font-family: var(--font-sans);
 }
 
 .viewer-edit-toggle-btn:hover {
-  background-color: #f3f4f6;
-  border-color: #bbc0c4;
+  background-color: var(--color-canvas-subtle, #f6f8fa);
+  border-color: var(--color-border-default, #d0d7de);
 }
 
 .viewer-error-banner {
   padding: 10px 16px;
-  background-color: #ffebe9;
-  color: #cf222e;
-  border-bottom: 1px solid #ff8182;
+  background-color: var(--color-danger-subtle, #ffebe9);
+  color: var(--color-danger-fg, #cf222e);
+  border-bottom: 1px solid var(--color-danger-emphasis, #cf222e);
   font-size: 13px;
+  font-family: var(--font-sans);
 }
 
 .viewer-content-container {
@@ -86,11 +93,13 @@
 
 .viewer-markdown-raw {
   margin: 0;
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: var(--lh-relaxed, 1.6);
   white-space: pre-wrap;
   word-break: break-word;
+  background-color: var(--color-canvas-default, #ffffff);
+  color: var(--color-fg-default, #1f2328);
 }
 
 .viewer-empty-state {
@@ -101,6 +110,7 @@
   height: 100%;
   color: var(--color-fg-muted, #656d76);
   text-align: center;
+  font-family: var(--font-sans);
 }
 
 .viewer-empty-title {

@@ -1,13 +1,9 @@
-:root {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+@import "./styles/theme.css";
 
-  --color-canvas-default: #ffffff;
-  --color-canvas-subtle: #f6f8fa;
-  --color-border-default: #d0d7de;
-  --color-fg-default: #1f2328;
-  --color-fg-muted: #656d76;
+:root {
+  font-family: var(--font-sans);
+  line-height: var(--lh-normal, 1.5);
+  font-weight: 400;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -23,6 +19,7 @@ body, html, #root {
   overflow: hidden;
   background-color: var(--color-canvas-default);
   color: var(--color-fg-default);
+  font-family: var(--font-sans);
 }
 
 .marko-app {
@@ -30,6 +27,9 @@ body, html, #root {
   flex-direction: column;
   height: 100vh;
   width: 100vw;
+  background-color: var(--color-canvas-default);
+  color: var(--color-fg-default);
+  font-family: var(--font-sans);
 }
 
 .marko-header {
@@ -38,6 +38,7 @@ body, html, #root {
   border-bottom: 1px solid var(--color-border-default);
   display: flex;
   align-items: center;
+  justify-content: space-between;
   padding: 0 16px;
   user-select: none;
 }
@@ -54,8 +55,8 @@ body, html, #root {
   justify-content: center;
   width: 24px;
   height: 24px;
-  background-color: #0969da;
-  color: white;
+  background-color: var(--color-accent-emphasis, #0969da);
+  color: var(--color-fg-on-emphasis, #ffffff);
   font-weight: 700;
   border-radius: 4px;
   font-size: 14px;
@@ -67,8 +68,15 @@ body, html, #root {
   color: var(--color-fg-default);
 }
 
+.marko-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .marko-main {
   flex: 1;
   display: flex;
   overflow: hidden;
+  background-color: var(--color-canvas-default);
 }
