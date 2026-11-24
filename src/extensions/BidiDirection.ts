@@ -32,7 +32,15 @@ export const BidiDirection = Extension.create<BidiDirectionOptions>({
 
   addOptions() {
     return {
-      types: ["paragraph", "heading", "blockquote", "listItem", "codeBlock"],
+      types: [
+        "paragraph",
+        "heading",
+        "blockquote",
+        "listItem",
+        "codeBlock",
+        "tableCell",
+        "tableHeader",
+      ],
       defaultDirection: "auto",
     };
   },

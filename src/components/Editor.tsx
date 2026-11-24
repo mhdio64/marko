@@ -4,6 +4,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "tiptap-markdown";
 import { BidiDirection } from "../extensions/BidiDirection";
 import { SmartPaste } from "../extensions/SmartPaste";
+import { Table, TableRow, TableCell, TableHeader } from "../extensions/Table";
 import { detectDirection } from "../utils/bidi";
 import { saveFileAtomic } from "../services/fileService";
 import "./Editor.css";
@@ -15,6 +16,7 @@ export interface EditorProps {
   debounceMs?: number;
   onSave?: (savedContent: string) => void;
   onSaveStatusChange?: (status: "idle" | "saving" | "saved" | "error") => void;
+  onEditorReady?: (editor: any) => void;
 }
 
 export type EditorMode = "live" | "source";
@@ -27,6 +29,7 @@ export const Editor: React.FC<EditorProps> = ({
   debounceMs = 600,
   onSave,
   onSaveStatusChange,
+  onEditorReady,
 }) => {
   const [mode, setMode] = useState<EditorMode>("live");
   const [sourceContent, setSourceContent] = useState(initialContent);
@@ -47,9 +50,15 @@ export const Editor: React.FC<EditorProps> = ({
     let dir: "rtl" | "ltr" | null = null;
     doc.nodesBetween(selection.from, selection.to, (node: any) => {
       if (
-        ["paragraph", "heading", "blockquote", "listItem", "codeBlock"].includes(
-          node.type.name
-        )
+        [
+          "paragraph",
+          "heading",
+          "blockquote",
+          "listItem",
+          "codeBlock",
+          "tableCell",
+          "tableHeader",
+        ].includes(node.type.name)
       ) {
         if (node.type.name === "codeBlock") {
           dir = "ltr";
@@ -114,13 +123,27 @@ export const Editor: React.FC<EditorProps> = ({
       StarterKit.configure({
         heading: { levels: [1, 2, 3, 4, 5, 6] },
       }),
+      Table.configure({
+        resizable: true,
+      }),
+      TableRow,
+      TableHeader,
+      TableCell,
       Markdown.configure({
         html: false,
         transformPastedText: true,
         transformCopiedText: true,
       }),
       BidiDirection.configure({
-        types: ["paragraph", "heading", "blockquote", "listItem", "codeBlock"],
+        types: [
+          "paragraph",
+          "heading",
+          "blockquote",
+          "listItem",
+          "codeBlock",
+          "tableCell",
+          "tableHeader",
+        ],
         defaultDirection: "auto",
       }),
       SmartPaste,
@@ -144,6 +167,12 @@ export const Editor: React.FC<EditorProps> = ({
       updateActiveDirection(editor);
     },
   });
+
+  useEffect(() => {
+    if (editor && !editor.isDestroyed) {
+      onEditorReady?.(editor);
+    }
+  }, [editor, onEditorReady]);
 
   // Synchronize when initialContent prop changes from outside
   useEffect(() => {
@@ -311,6 +340,22 @@ export const Editor: React.FC<EditorProps> = ({
               </button>
               <button
                 type="button"
+                data-testid="insert-table-btn"
+                className={`format-btn ${editor.isActive("table") ? "is-active" : ""}`}
+                onClick={() =>
+                  editor
+                    .chain()
+                    .focus()
+                    .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+                    .run()
+                }
+                title="Insert Table"
+                aria-label="Insert Table"
+              >
+                ⊞ Table
+              </button>
+              <button
+                type="button"
                 data-testid="direction-toggle-btn"
                 className={`format-btn direction-toggle-btn ${activeDirection === "rtl" ? "is-rtl" : ""}`}
                 onClick={() => {
@@ -321,6 +366,88 @@ export const Editor: React.FC<EditorProps> = ({
                 aria-label={`Toggle Direction - Current: ${activeDirection.toUpperCase()}`}
               >
                 {activeDirection === "rtl" ? "⇄ RTL" : "⇄ LTR"}
+              </button>
+            </div>
+          )}
+
+          {mode === "live" && editor && editor.isActive("table") && (
+            <div
+              className="editor-table-toolbar"
+              role="toolbar"
+              aria-label="Table options"
+              data-testid="table-context-toolbar"
+            >
+              <button
+                type="button"
+                className="format-btn table-action-btn"
+                data-testid="table-add-row-before"
+                onClick={() => editor.chain().focus().addRowBefore().run()}
+                title="Add Row Before"
+                aria-label="Add Row Before"
+              >
+                + Row Above
+              </button>
+              <button
+                type="button"
+                className="format-btn table-action-btn"
+                data-testid="table-add-row-after"
+                onClick={() => editor.chain().focus().addRowAfter().run()}
+                title="Add Row After"
+                aria-label="Add Row After"
+              >
+                + Row Below
+              </button>
+              <button
+                type="button"
+                className="format-btn table-action-btn table-delete-btn"
+                data-testid="table-delete-row"
+                onClick={() => editor.chain().focus().deleteRow().run()}
+                title="Delete Row"
+                aria-label="Delete Row"
+              >
+                - Del Row
+              </button>
+              <span className="toolbar-separator" />
+              <button
+                type="button"
+                className="format-btn table-action-btn"
+                data-testid="table-add-col-before"
+                onClick={() => editor.chain().focus().addColumnBefore().run()}
+                title="Add Column Before"
+                aria-label="Add Column Before"
+              >
+                + Col Left
+              </button>
+              <button
+                type="button"
+                className="format-btn table-action-btn"
+                data-testid="table-add-col-after"
+                onClick={() => editor.chain().focus().addColumnAfter().run()}
+                title="Add Column After"
+                aria-label="Add Column After"
+              >
+                + Col Right
+              </button>
+              <button
+                type="button"
+                className="format-btn table-action-btn table-delete-btn"
+                data-testid="table-delete-col"
+                onClick={() => editor.chain().focus().deleteColumn().run()}
+                title="Delete Column"
+                aria-label="Delete Column"
+              >
+                - Del Col
+              </button>
+              <span className="toolbar-separator" />
+              <button
+                type="button"
+                className="format-btn table-action-btn table-danger-btn"
+                data-testid="table-delete-table"
+                onClick={() => editor.chain().focus().deleteTable().run()}
+                title="Delete Table"
+                aria-label="Delete Table"
+              >
+                🗑 Del Table
               </button>
             </div>
           )}

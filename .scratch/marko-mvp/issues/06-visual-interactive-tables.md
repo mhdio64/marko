@@ -4,11 +4,11 @@
 
 **Blocked by:** 02: In-Place Live Preview & Atomic Save, 04: Per-Block Bidirectional Auto-Direction (BiDi Engine)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] GFM tables render as interactive visual grids in Live Preview mode.
-- [ ] Contextual floating or border controls allow adding and deleting rows and columns.
-- [ ] Pressing `Tab` navigates through cells and appends a new row when pressed at the end of the table.
-- [ ] Cells and columns containing Persian text align to the right naturally.
-- [ ] Document saving serializes the visual table into clean, well-aligned GFM pipe table Markdown syntax.
-- [ ] Automated tests verify table node AST manipulation and serialization roundtrip.
+- [x] GFM tables render as interactive visual grids in Live Preview mode.
+- [x] Contextual floating or border controls allow adding and deleting rows and columns.
+- [x] Pressing `Tab` navigates through cells and appends a new row when pressed at the end of the table.
+- [x] Cells and columns containing Persian text align to the right naturally.
+- [x] Document saving serializes the visual table into clean, well-aligned GFM pipe table Markdown syntax.
+- [x] Automated tests verify table node AST manipulation and serialization roundtrip.
