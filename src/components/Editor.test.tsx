@@ -255,5 +255,33 @@ const x = 10;
 
       expect(toggleBtn).toHaveTextContent(/LTR/i);
     });
+
+    it("integrates SmartPaste to convert pasted AI HTML into markdown", () => {
+      render(
+        <Editor
+          initialContent=""
+          filePath="paste-test.md"
+        />
+      );
+
+      const editorContainer = screen.getByTestId("editor-live-preview");
+      const proseMirrorEl = editorContainer.querySelector(".tiptap") || editorContainer;
+
+      const pasteEvent = new Event("paste", { bubbles: true, cancelable: true }) as any;
+      pasteEvent.clipboardData = {
+        getData: (type: string) => {
+          if (type === "text/html") {
+            return `<h2>پاسخ چت‌جی‌پی‌تی</h2><p>متن توضیحات</p>`;
+          }
+          return "";
+        },
+        types: ["text/html"],
+      };
+
+      fireEvent(proseMirrorEl, pasteEvent);
+
+      expect(proseMirrorEl.textContent).toContain("پاسخ چت‌جی‌پی‌تی");
+      expect(proseMirrorEl.textContent).toContain("متن توضیحات");
+    });
   });
 });

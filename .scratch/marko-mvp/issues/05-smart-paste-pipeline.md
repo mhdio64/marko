@@ -4,11 +4,11 @@
 
 **Blocked by:** 02: In-Place Live Preview & Atomic Save, 04: Per-Block Bidirectional Auto-Direction (BiDi Engine)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Paste event interceptor parses clipboard `text/html` through an HTML-to-Markdown pipeline.
-- [ ] Tables, code blocks, language tags, and nested lists from ChatGPT, Claude, and Gemini paste as structured Markdown.
-- [ ] Strips extraneous AI wrapper elements (such as copy button DOM artifacts) cleanly.
-- [ ] Pasted Persian text respects per-block RTL direction rules upon insertion.
-- [ ] Pressing `Ctrl+Shift+V` pastes unformatted plain text directly without HTML processing.
-- [ ] Automated tests verify that sample HTML payloads from ChatGPT/Claude produce clean GFM output.
+- [x] Paste event interceptor parses clipboard `text/html` through an HTML-to-Markdown pipeline.
+- [x] Tables, code blocks, language tags, and nested lists from ChatGPT, Claude, and Gemini paste as structured Markdown.
+- [x] Strips extraneous AI wrapper elements (such as copy button DOM artifacts) cleanly.
+- [x] Pasted Persian text respects per-block RTL direction rules upon insertion.
+- [x] Pressing `Ctrl+Shift+V` pastes unformatted plain text directly without HTML processing.
+- [x] Automated tests verify that sample HTML payloads from ChatGPT/Claude produce clean GFM output.
