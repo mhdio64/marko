@@ -1,0 +1,23 @@
+[package]
+name = "marko"
+version = "0.1.0"
+description = "Marko - Cross-Platform Bidirectional Markdown Viewer and Editor"
+authors = ["Marko Contributors"]
+edition = "2024"
+
+[lib]
+name = "marko_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["fs", "io-util"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full", "test-util"] }
