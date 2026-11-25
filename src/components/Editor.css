@@ -27,26 +27,28 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 16px;
+  height: 32px;
+  padding: 0 10px;
   background-color: var(--color-canvas-subtle, #f6f8fa);
   border-bottom: 1px solid var(--color-border-default, #d0d7de);
-  gap: 12px;
+  gap: 8px;
   user-select: none;
+  box-sizing: border-box;
 }
 
 .editor-toolbar-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   flex-wrap: wrap;
 }
 
 .toolbar-divider,
 .toolbar-separator {
   width: 1px;
-  height: 18px;
+  height: 14px;
   background-color: var(--color-border-muted, #d8dee4);
-  margin: 0 4px;
+  margin: 0 2px;
   align-self: center;
 }
 
@@ -55,13 +57,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   box-sizing: border-box;
   background-color: var(--color-canvas-default, #ffffff);
   border: 1px solid var(--color-border-default, #d0d7de);
-  border-radius: 6px;
+  border-radius: 4px;
   color: var(--color-fg-default, #1f2328);
   cursor: pointer;
   transition: all 0.15s ease;
@@ -90,22 +92,22 @@
 .editor-format-group {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
 }
 
 .editor-status-bar {
   display: flex;
   align-items: center;
-  font-size: 12px;
+  font-size: 11px;
   font-family: var(--font-sans);
 }
 
 .save-indicator {
   display: inline-flex;
   align-items: center;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
-  padding: 2px 8px;
+  padding: 1px 6px;
   border-radius: 4px;
   font-family: var(--font-sans);
 }

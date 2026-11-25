@@ -28,58 +28,57 @@ describe('ThemeToggle', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders all three theme buttons (Light, Dark, Auto)', () => {
+  it('renders single cyclical theme toggle button', () => {
     render(<ThemeToggle />);
 
-    expect(screen.getByRole('button', { name: /light/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /dark/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /auto/i })).toBeInTheDocument();
+    const btn = screen.getByRole('button', { name: /toggle theme/i });
+    expect(btn).toBeInTheDocument();
   });
 
   it('defaults to light theme active on first launch', () => {
     render(<ThemeToggle />);
 
-    const lightBtn = screen.getByRole('button', { name: /light/i });
-    expect(lightBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(lightBtn.className).toContain('is-active');
-
+    const btn = screen.getByRole('button', { name: /toggle theme/i });
+    expect(btn).toHaveAttribute('title', expect.stringContaining('light'));
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   });
 
-  it('switches to dark theme when Dark button is clicked', () => {
+  it('cycles theme through light -> dark -> auto -> light on clicks', () => {
     const handleThemeChange = vi.fn();
     render(<ThemeToggle onThemeChange={handleThemeChange} />);
 
-    const darkBtn = screen.getByRole('button', { name: /dark/i });
-    fireEvent.click(darkBtn);
+    const btn = screen.getByRole('button', { name: /toggle theme/i });
 
-    expect(darkBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(darkBtn.className).toContain('is-active');
+    // Initial state: light
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+
+    // Click 1: light -> dark
+    fireEvent.click(btn);
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
     expect(handleThemeChange).toHaveBeenCalledWith('dark', 'dark');
-  });
 
-  it('switches to light theme when Light button is clicked', () => {
-    localStorage.setItem(THEME_STORAGE_KEY, 'dark');
-    render(<ThemeToggle />);
+    // Click 2: dark -> auto
+    fireEvent.click(btn);
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('auto');
+    expect(handleThemeChange).toHaveBeenCalledWith(expect.any(String), 'auto');
 
-    const lightBtn = screen.getByRole('button', { name: /light/i });
-    fireEvent.click(lightBtn);
-
-    expect(lightBtn).toHaveAttribute('aria-pressed', 'true');
+    // Click 3: auto -> light
+    fireEvent.click(btn);
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+    expect(handleThemeChange).toHaveBeenCalledWith('light', 'light');
   });
 
   it('switches to auto mode and resolves to OS preference', () => {
     matchesDark = true;
+    localStorage.setItem(THEME_STORAGE_KEY, 'dark');
     render(<ThemeToggle />);
 
-    const autoBtn = screen.getByRole('button', { name: /auto/i });
-    fireEvent.click(autoBtn);
+    const btn = screen.getByRole('button', { name: /toggle theme/i });
+    // From dark, click once -> auto
+    fireEvent.click(btn);
 
-    expect(autoBtn).toHaveAttribute('aria-pressed', 'true');
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('auto');
   });

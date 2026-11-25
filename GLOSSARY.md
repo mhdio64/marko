@@ -28,6 +28,10 @@ _Avoid_: Force align, hard-coded direction
 Centered content container with constrained maximum width and responsive horizontal padding ensuring comfortable margin spacing and optimal line measure.
 _Avoid_: Text box, content gutter
 
+**Unified Header**:
+Single consolidated window header combining application branding, document tab workspace, and global action controls within one horizontal bar.
+_Avoid_: Titlebar stack, top chrome
+
 **Smart Paste**:
 Pipeline that converts structured HTML/rich-text clipboard data into clean GitHub-Flavored Markdown while preserving tables, code blocks, and language tags.
 _Avoid_: Rich paste, format preservation

@@ -64,27 +64,31 @@ function AppContent() {
             onClick={() => setIsSidebarOpen((prev) => !prev)}
             title="Toggle sidebar"
           >
-            <PanelLeft size={16} />
+            <PanelLeft size={15} />
           </button>
-          <div className="marko-brand">
+          <div className="marko-brand" title="Marko Markdown Editor">
             <span className="marko-logo-symbol">
-              <FileText size={15} />
+              <FileText size={13} />
             </span>
             <span className="marko-title">Marko</span>
           </div>
+        </div>
+
+        <div className="marko-header-center">
+          <TabBar />
+        </div>
+
+        <div className="marko-header-actions">
           <button
             type="button"
-            className="marko-header-open-btn"
+            className="marko-header-action-btn"
             aria-label="Open file"
             onClick={handleOpenFile}
             title="Open File (Ctrl+O)"
             data-testid="header-open-file-btn"
           >
-            <FolderOpen size={14} />
-            <span>Open File</span>
+            <FolderOpen size={15} />
           </button>
-        </div>
-        <div className="marko-header-actions">
           <ExportMenu />
           <ThemeToggle />
         </div>
@@ -96,7 +100,6 @@ function AppContent() {
           onClose={() => setIsSidebarOpen(false)}
         />
         <div className="marko-workspace">
-          <TabBar />
           <div className="marko-workspace-body">
             {activeTab ? (
               <Viewer

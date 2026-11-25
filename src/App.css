@@ -33,45 +33,58 @@ body, html, #root {
 }
 
 .marko-header {
-  height: 48px;
+  height: 38px;
   background-color: var(--color-canvas-subtle);
   border-bottom: 1px solid var(--color-border-default);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
+  padding: 0 10px;
+  gap: 10px;
   user-select: none;
+  box-sizing: border-box;
 }
 
 .marko-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .marko-logo-symbol {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   background-color: var(--color-accent-emphasis, #0969da);
   color: var(--color-fg-on-emphasis, #ffffff);
   font-weight: 700;
-  border-radius: 4px;
-  font-size: 14px;
+  border-radius: 5px;
+  font-size: 12px;
 }
 
 .marko-title {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 13px;
   color: var(--color-fg-default);
+  letter-spacing: -0.2px;
+}
+
+.marko-header-center {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
 }
 
 .marko-header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .marko-main {
@@ -84,26 +97,51 @@ body, html, #root {
 .marko-header-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
-.marko-sidebar-toggle-btn {
-  display: flex;
+.marko-sidebar-toggle-btn,
+.marko-header-action-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 28px;
   height: 28px;
-  background: transparent;
+  padding: 0;
+  background-color: var(--color-canvas-default, #ffffff);
   border: 1px solid var(--color-border-default, #d0d7de);
-  border-radius: 4px;
-  color: var(--color-fg-default);
+  border-radius: 6px;
+  color: var(--color-fg-muted, #656d76);
   font-size: 14px;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: all 0.15s ease;
+  user-select: none;
 }
 
-.marko-sidebar-toggle-btn:hover {
-  background-color: var(--color-canvas-inset, #eaeef2);
+.marko-sidebar-toggle-btn:hover,
+.marko-header-action-btn:hover {
+  color: var(--color-fg-default, #1f2328);
+  background-color: var(--color-canvas-subtle, #f6f8fa);
+  border-color: var(--color-border-default, #bbc0c4);
+}
+
+.marko-sidebar-toggle-btn:focus-visible,
+.marko-header-action-btn:focus-visible {
+  outline: 2px solid var(--color-accent-emphasis, #0969da);
+  outline-offset: 1px;
+}
+
+[data-theme="dark"] .marko-sidebar-toggle-btn,
+[data-theme="dark"] .marko-header-action-btn {
+  background-color: var(--color-canvas-subtle, #161b22);
+  border-color: var(--color-border-default, #30363d);
+}
+
+[data-theme="dark"] .marko-sidebar-toggle-btn:hover,
+[data-theme="dark"] .marko-header-action-btn:hover {
+  background-color: var(--color-canvas-inset, #21262d);
+  color: var(--color-fg-default, #e6edf3);
 }
 
 .marko-header-open-btn {

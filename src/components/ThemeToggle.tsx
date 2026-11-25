@@ -29,11 +29,13 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ onThemeChange }) => {
     return cleanup;
   }, [onThemeChange]);
 
-  const handleSelect = (newMode: ThemeMode) => {
-    const newResolved = persistThemeMode(newMode);
-    setMode(newMode);
+  const handleCycle = () => {
+    const nextMode: ThemeMode =
+      mode === 'light' ? 'dark' : mode === 'dark' ? 'auto' : 'light';
+    const newResolved = persistThemeMode(nextMode);
+    setMode(nextMode);
     setResolved(newResolved);
-    onThemeChange?.(newResolved, newMode);
+    onThemeChange?.(newResolved, nextMode);
   };
 
   return (
@@ -44,38 +46,19 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ onThemeChange }) => {
     >
       <button
         type="button"
-        className={`theme-btn ${mode === 'light' ? 'is-active' : ''}`}
-        aria-pressed={mode === 'light'}
-        aria-label="Light theme"
-        title="Light theme"
-        onClick={() => handleSelect('light')}
+        className="theme-cycle-btn"
+        aria-label={`Toggle theme mode (Current: ${mode})`}
+        title={`Theme: ${mode} (click to cycle: Light → Dark → Auto)`}
+        data-testid="theme-toggle-btn"
+        onClick={handleCycle}
       >
-        <Sun size={13} className="theme-btn-icon" />
-        <span className="theme-btn-label">Light</span>
-      </button>
-
-      <button
-        type="button"
-        className={`theme-btn ${mode === 'dark' ? 'is-active' : ''}`}
-        aria-pressed={mode === 'dark'}
-        aria-label="Dark theme"
-        title="Dark theme"
-        onClick={() => handleSelect('dark')}
-      >
-        <Moon size={13} className="theme-btn-icon" />
-        <span className="theme-btn-label">Dark</span>
-      </button>
-
-      <button
-        type="button"
-        className={`theme-btn ${mode === 'auto' ? 'is-active' : ''}`}
-        aria-pressed={mode === 'auto'}
-        aria-label="Auto theme (Sync with OS)"
-        title="Auto theme (Sync with OS)"
-        onClick={() => handleSelect('auto')}
-      >
-        <Laptop size={13} className="theme-btn-icon" />
-        <span className="theme-btn-label">Auto</span>
+        {mode === 'light' ? (
+          <Sun size={15} className="theme-btn-icon" />
+        ) : mode === 'dark' ? (
+          <Moon size={15} className="theme-btn-icon" />
+        ) : (
+          <Laptop size={15} className="theme-btn-icon" />
+        )}
       </button>
     </div>
   );

@@ -5,7 +5,7 @@ import {
   exportPdf,
 } from "../utils/exportService";
 import { useTabs } from "../context/TabContext";
-import { Share2, ChevronDown, ChevronUp, Printer, Globe, Copy } from "lucide-react";
+import { Share2, Printer, Globe, Copy } from "lucide-react";
 import "./ExportMenu.css";
 
 export interface ExportMenuProps {
@@ -145,15 +145,10 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({
         aria-haspopup="true"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
-        title="Export Capabilities (PDF, HTML, Rich Formatted Copy)"
+        title="Export document (PDF, HTML, Rich Formatted Copy)"
+        data-testid="export-menu-trigger-btn"
       >
-        <span className="export-menu-icon" aria-hidden="true">
-          <Share2 size={13} />
-        </span>
-        <span className="export-menu-label">Export</span>
-        <span className="export-menu-caret" aria-hidden="true">
-          {isOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-        </span>
+        <Share2 size={15} />
       </button>
 
       {isOpen && (

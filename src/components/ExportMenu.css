@@ -8,14 +8,14 @@
 .export-menu-trigger-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   background-color: var(--color-canvas-default, #ffffff);
   border: 1px solid var(--color-border-default, #d0d7de);
   border-radius: 6px;
-  padding: 4px 10px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-fg-default, #1f2328);
+  color: var(--color-fg-muted, #656d76);
   cursor: pointer;
   user-select: none;
   transition: all 0.15s ease;
@@ -23,6 +23,7 @@
 }
 
 .export-menu-trigger-btn:hover {
+  color: var(--color-fg-default, #1f2328);
   background-color: var(--color-canvas-subtle, #f6f8fa);
   border-color: var(--color-border-default, #bbc0c4);
 }
@@ -32,20 +33,14 @@
   outline-offset: 1px;
 }
 
-.export-menu-icon {
-  font-size: 14px;
-  line-height: 1;
+[data-theme="dark"] .export-menu-trigger-btn {
+  background-color: var(--color-canvas-subtle, #161b22);
+  border-color: var(--color-border-default, #30363d);
 }
 
-.export-menu-label {
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.export-menu-caret {
-  font-size: 9px;
-  color: var(--color-fg-muted, #656d76);
-  margin-left: 2px;
+[data-theme="dark"] .export-menu-trigger-btn:hover {
+  background-color: var(--color-canvas-inset, #21262d);
+  color: var(--color-fg-default, #e6edf3);
 }
 
 /* Dropdown Menu */

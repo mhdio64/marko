@@ -336,7 +336,7 @@ export const Editor: React.FC<EditorProps> = ({
             aria-label={mode === "live" ? "Switch to Source Mode" : "Switch to Live Preview"}
             data-testid="mode-toggle-btn"
           >
-            {mode === "live" ? <Code size={15} /> : <Eye size={15} />}
+            {mode === "live" ? <Code size={13} /> : <Eye size={13} />}
           </button>
 
           <span className="toolbar-divider" />
@@ -350,7 +350,7 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Bold (Ctrl+B)"
                 aria-label="Bold"
               >
-                <Bold size={14} />
+                <Bold size={13} />
               </button>
               <button
                 type="button"
@@ -359,7 +359,7 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Italic (Ctrl+I)"
                 aria-label="Italic"
               >
-                <Italic size={14} />
+                <Italic size={13} />
               </button>
               <button
                 type="button"
@@ -368,7 +368,7 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Heading 1"
                 aria-label="Heading 1"
               >
-                <Heading1 size={14} />
+                <Heading1 size={13} />
               </button>
               <button
                 type="button"
@@ -377,7 +377,7 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Heading 2"
                 aria-label="Heading 2"
               >
-                <Heading2 size={14} />
+                <Heading2 size={13} />
               </button>
 
               <span className="toolbar-divider" />
@@ -389,7 +389,7 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Bullet List"
                 aria-label="Bullet List"
               >
-                <List size={14} />
+                <List size={13} />
               </button>
               <button
                 type="button"
@@ -398,7 +398,7 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Numbered List"
                 aria-label="Numbered List"
               >
-                <ListOrdered size={14} />
+                <ListOrdered size={13} />
               </button>
               <button
                 type="button"
@@ -407,7 +407,7 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Blockquote"
                 aria-label="Blockquote"
               >
-                <Quote size={14} />
+                <Quote size={13} />
               </button>
               <button
                 type="button"
@@ -416,7 +416,7 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Code Block"
                 aria-label="Code Block"
               >
-                <SquareCode size={14} />
+                <SquareCode size={13} />
               </button>
               <button
                 type="button"
@@ -432,7 +432,7 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Insert Table"
                 aria-label="Insert Table"
               >
-                <TableIcon size={14} />
+                <TableIcon size={13} />
               </button>
 
               <span className="toolbar-divider" />
@@ -448,7 +448,7 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Right-to-Left / راست‌چین (Ctrl+Shift+R)"
                 aria-label="Right-to-Left Direction"
               >
-                <AlignRight size={14} />
+                <AlignRight size={13} />
               </button>
               <button
                 type="button"
@@ -461,7 +461,7 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Left-to-Right / چپ‌چین (Ctrl+Shift+L)"
                 aria-label="Left-to-Right Direction"
               >
-                <AlignLeft size={14} />
+                <AlignLeft size={13} />
               </button>
             </div>
           )}

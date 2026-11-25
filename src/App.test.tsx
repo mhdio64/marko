@@ -27,13 +27,11 @@ describe("App Desktop Shell", () => {
     // ExportMenu should be rendered in the header
     expect(screen.getByRole("button", { name: /export document/i })).toBeInTheDocument();
 
-    // ThemeToggle should be rendered in the header
+    // ThemeToggle should be rendered in the header as a cyclical button
     expect(screen.getByRole("group", { name: /theme selection/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /light/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /dark/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /auto/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /toggle theme/i })).toBeInTheDocument();
 
-    // TabBar should be rendered
+    // TabBar should be rendered inside header
     expect(screen.getByRole("tablist", { name: /open documents/i })).toBeInTheDocument();
     expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("Untitled 1");
 
@@ -44,14 +42,15 @@ describe("App Desktop Shell", () => {
   it("allows switching theme mode from the header", () => {
     render(<App />);
 
-    const darkBtn = screen.getByRole("button", { name: /dark/i });
-    fireEvent.click(darkBtn);
-
+    const themeBtn = screen.getByRole("button", { name: /toggle theme/i });
+    // Default is light; clicking cycles to dark
+    fireEvent.click(themeBtn);
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
 
-    const lightBtn = screen.getByRole("button", { name: /light/i });
-    fireEvent.click(lightBtn);
-
+    // Clicking again cycles to auto
+    fireEvent.click(themeBtn);
+    // Clicking again cycles back to light
+    fireEvent.click(themeBtn);
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });
 

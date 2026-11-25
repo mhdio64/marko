@@ -1,50 +1,46 @@
 .marko-theme-toggle {
   display: inline-flex;
   align-items: center;
-  background-color: var(--color-canvas-default, #ffffff);
-  border: 1px solid var(--color-border-default, #d0d7de);
-  border-radius: 6px;
-  padding: 2px;
-  gap: 2px;
   user-select: none;
 }
 
-.theme-btn {
+.theme-cycle-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 8px;
-  border: none;
-  background: transparent;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--color-border-default, #d0d7de);
+  background-color: var(--color-canvas-default, #ffffff);
+  border-radius: 6px;
   color: var(--color-fg-muted, #656d76);
   cursor: pointer;
   transition: all 0.15s ease;
   line-height: 1;
 }
 
-.theme-btn:hover {
+.theme-cycle-btn:hover {
   color: var(--color-fg-default, #1f2328);
   background-color: var(--color-canvas-subtle, #f6f8fa);
+  border-color: var(--color-border-default, #bbc0c4);
 }
 
-.theme-btn.is-active {
-  background-color: var(--color-accent-subtle, #ddf4ff);
-  color: var(--color-accent-fg, #0969da);
-  font-weight: 600;
+.theme-cycle-btn:focus-visible {
+  outline: 2px solid var(--color-accent-emphasis, #0969da);
+  outline-offset: 1px;
 }
 
-[data-theme="dark"] .theme-btn.is-active {
-  background-color: var(--color-accent-subtle, rgba(56, 139, 253, 0.15));
-  color: var(--color-accent-fg, #2f81f7);
+[data-theme="dark"] .theme-cycle-btn {
+  background-color: var(--color-canvas-subtle, #161b22);
+  border-color: var(--color-border-default, #30363d);
+}
+
+[data-theme="dark"] .theme-cycle-btn:hover {
+  background-color: var(--color-canvas-inset, #21262d);
+  color: var(--color-fg-default, #e6edf3);
 }
 
 .theme-btn-icon {
   flex-shrink: 0;
-}
-
-.theme-btn-label {
-  display: inline-block;
 }
