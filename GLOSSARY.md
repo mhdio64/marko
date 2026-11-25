@@ -28,6 +28,14 @@ _Avoid_: Force align, hard-coded direction
 Stylistic and algorithmic isolation of embedded text segments (such as Latin brand names, technical terms, inline code, or formulas) within a block of the opposite direction, preventing character reordering and punctuation corruption.
 _Avoid_: Mixed text hack, inline alignment
 
+**Ephemeral Scrollbar**:
+An auto-hiding, floating vertical scrollbar positioned at the far window edge that smoothly reveals itself during active scrolling or pointer hover and fades away when idle.
+_Avoid_: Static scrollbar, gutter bar
+
+**Syntax Highlighting**:
+The semantic tokenization and contextual colorization of code blocks according to programming language grammar rules using theme-consistent palettes.
+_Avoid_: Code coloring, rich code formatting
+
 **Reading Column**:
 Centered content container with constrained maximum width and responsive horizontal padding ensuring comfortable margin spacing and optimal line measure.
 _Avoid_: Text box, content gutter

@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
+import { mergeAttributes } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
+import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
+import { createLowlight, common } from "lowlight";
 import { Markdown } from "tiptap-markdown";
 import { BidiDirection } from "../extensions/BidiDirection";
 import { SmartPaste } from "../extensions/SmartPaste";
@@ -33,6 +36,39 @@ import {
 import "./Editor.css";
 import "../styles/extendedSyntax.css";
 
+const lowlight = createLowlight(common);
+
+const CustomCodeBlockLowlight = CodeBlockLowlight.extend({
+  renderHTML({ node, HTMLAttributes }) {
+    let lang = node.attrs.language;
+    if (!lang) {
+      try {
+        const detected = lowlight.highlightAuto(node.textContent);
+        if (detected.data?.language) {
+          lang = detected.data.language;
+        }
+      } catch {
+        // graceful fallback if auto-detection throws
+      }
+    }
+    return [
+      "pre",
+      mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
+        "data-language": lang || "code",
+      }),
+      [
+        "code",
+        {
+          class: lang
+            ? `${this.options.languageClassPrefix}${lang}`
+            : null,
+        },
+        0,
+      ],
+    ];
+  },
+});
+
 export interface EditorProps {
   filePath?: string;
   initialContent?: string;
@@ -63,10 +99,33 @@ export const Editor: React.FC<EditorProps> = ({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [activeDirection, setActiveDirection] = useState<"rtl" | "ltr">("ltr");
 
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const latestContentRef = useRef(initialContent);
-  const filePathRef = useRef(filePath);
-  filePathRef.current = filePath;
+  const [isScrolling, setIsScrolling] = useState(false);
+  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const handleScroll = useCallback(() => {
+    setIsScrolling(true);
+    if (scrollTimerRef.current) {
+      clearTimeout(scrollTimerRef.current);
+    }
+    scrollTimerRef.current = setTimeout(() => {
+      setIsScrolling(false);
+    }, 1000);
+  }, []);
+
+  const adjustTextareaHeight = useCallback(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    const minH = typeof window !== "undefined" ? window.innerHeight - 160 : 300;
+    el.style.height = `${Math.max(el.scrollHeight, minH)}px`;
+  }, []);
+
+  useEffect(() => {
+    if (mode === "source") {
+      adjustTextareaHeight();
+    }
+  }, [mode, sourceContent, adjustTextareaHeight]);
 
   const updateActiveDirection = useCallback((ed: any) => {
     if (!ed || ed.isDestroyed) return;
@@ -144,10 +203,20 @@ export const Editor: React.FC<EditorProps> = ({
     [debounceMs, onSave, updateSaveStatus]
   );
 
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestContentRef = useRef(initialContent);
+  const filePathRef = useRef(filePath);
+  filePathRef.current = filePath;
+
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3, 4, 5, 6] },
+        codeBlock: false,
+      }),
+      CustomCodeBlockLowlight.configure({
+        lowlight,
+        defaultLanguage: null,
       }),
       Callout,
       TaskList,
@@ -313,6 +382,7 @@ export const Editor: React.FC<EditorProps> = ({
     setSourceContent(newContent);
     onContentChange?.(newContent);
     triggerDebouncedSave(newContent);
+    adjustTextareaHeight();
   };
 
   return (
@@ -584,15 +654,24 @@ export const Editor: React.FC<EditorProps> = ({
 
       <main className="editor-body">
         {mode === "live" ? (
-          <div className="editor-live-container" data-testid="editor-live-preview">
+          <div
+            className={`editor-live-container ${isScrolling ? "is-scrolling" : ""}`}
+            onScroll={handleScroll}
+            data-testid="editor-live-preview"
+          >
             <div className="editor-reading-column">
               <EditorContent editor={editor} className="tiptap-content" />
             </div>
           </div>
         ) : (
-          <div className="editor-source-container" data-testid="editor-source-mode">
+          <div
+            className={`editor-source-container ${isScrolling ? "is-scrolling" : ""}`}
+            onScroll={handleScroll}
+            data-testid="editor-source-mode"
+          >
             <div className="editor-reading-column">
               <textarea
+                ref={textareaRef}
                 data-testid="editor-source-textarea"
                 className="editor-source-textarea"
                 dir="auto"

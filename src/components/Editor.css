@@ -170,6 +170,7 @@
   border: none;
   outline: none;
   resize: none;
+  overflow: hidden; /* Avoid internal scrollbar inside the 860px reading column */
   font-family: var(--font-mono);
   font-size: 14px;
   line-height: var(--lh-relaxed, 1.6);
@@ -239,7 +240,8 @@
 }
 
 .tiptap-content .ProseMirror pre {
-  padding: 16px;
+  position: relative;
+  padding: 26px 16px 16px 16px;
   overflow: auto;
   font-size: 85%;
   line-height: 1.45;
@@ -248,6 +250,132 @@
   border: 1px solid var(--color-border-default, #d0d7de);
   border-radius: 6px;
   font-family: var(--font-mono);
+}
+
+.tiptap-content .ProseMirror pre[data-language]::before {
+  content: attr(data-language);
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  color: var(--color-fg-muted, #656d76);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  user-select: none;
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+[data-theme="dark"] .tiptap-content .ProseMirror pre {
+  background-color: var(--color-canvas-subtle, #161b22);
+  border-color: var(--color-border-default, #30363d);
+}
+
+/* ==========================================================================
+   Syntax Highlighting Tokens (GitHub Light & GitHub Dark)
+   ========================================================================== */
+
+.hljs-comment,
+.hljs-quote {
+  color: #6e7781;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #cf222e;
+  font-weight: 600;
+}
+
+.hljs-string,
+.hljs-title,
+.hljs-section,
+.hljs-attribute,
+.hljs-literal,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-addition {
+  color: #0a3069;
+}
+
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-params {
+  color: #953800;
+}
+
+.hljs-attr,
+.hljs-property {
+  color: #116329;
+}
+
+.hljs-function,
+.hljs-class .hljs-title {
+  color: #8250df;
+}
+
+.hljs-meta {
+  color: #656d76;
+}
+
+.hljs-built_in,
+.hljs-name {
+  color: #0550ae;
+}
+
+/* Dark Mode Overrides */
+[data-theme="dark"] .hljs-comment,
+[data-theme="dark"] .hljs-quote {
+  color: #8b949e;
+}
+
+[data-theme="dark"] .hljs-keyword,
+[data-theme="dark"] .hljs-selector-tag,
+[data-theme="dark"] .hljs-subst {
+  color: #ff7b72;
+}
+
+[data-theme="dark"] .hljs-string,
+[data-theme="dark"] .hljs-title,
+[data-theme="dark"] .hljs-section,
+[data-theme="dark"] .hljs-attribute,
+[data-theme="dark"] .hljs-literal,
+[data-theme="dark"] .hljs-template-tag,
+[data-theme="dark"] .hljs-template-variable,
+[data-theme="dark"] .hljs-type,
+[data-theme="dark"] .hljs-addition {
+  color: #a5d6ff;
+}
+
+[data-theme="dark"] .hljs-number,
+[data-theme="dark"] .hljs-operator,
+[data-theme="dark"] .hljs-variable,
+[data-theme="dark"] .hljs-params {
+  color: #ffa657;
+}
+
+[data-theme="dark"] .hljs-attr,
+[data-theme="dark"] .hljs-property {
+  color: #7ee787;
+}
+
+[data-theme="dark"] .hljs-function,
+[data-theme="dark"] .hljs-class .hljs-title {
+  color: #d2a8ff;
+}
+
+[data-theme="dark"] .hljs-meta {
+  color: #8b949e;
+}
+
+[data-theme="dark"] .hljs-built_in,
+[data-theme="dark"] .hljs-name {
+  color: #79c0ff;
 }
 
 .tiptap-content .ProseMirror pre code {

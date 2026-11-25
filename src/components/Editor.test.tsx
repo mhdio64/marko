@@ -309,5 +309,34 @@ const x = 10;
       expect(proseMirrorEl.textContent).toContain("پاسخ چت‌جی‌پی‌تی");
       expect(proseMirrorEl.textContent).toContain("متن توضیحات");
     });
+
+    it("renders code blocks with syntax highlighting and language attribute", () => {
+      const codeMarkdown = "```css\n@font-face {\n  font-family: 'Vazir Code';\n}\n```";
+      const { container } = render(
+        <Editor initialContent={codeMarkdown} filePath="code-highlight.md" />
+      );
+
+      const pre = container.querySelector("pre");
+      expect(pre).toBeInTheDocument();
+      expect(pre).toHaveAttribute("data-language", "css");
+
+      // Verify hljs syntax highlighting tokens exist inside code
+      const code = pre?.querySelector("code");
+      expect(code).toBeInTheDocument();
+      expect(code?.className).toContain("language-css");
+    });
+
+    it("automatically detects language for untagged code blocks", () => {
+      // Untagged code block containing CSS
+      const untaggedCode = "```\n@font-face {\n  font-family: 'Vazir Code';\n}\n```";
+      const { container } = render(
+        <Editor initialContent={untaggedCode} filePath="auto-detect.md" />
+      );
+
+      const pre = container.querySelector("pre");
+      expect(pre).toBeInTheDocument();
+      // Should automatically detect 'css' syntax
+      expect(pre?.getAttribute("data-language")).toBe("css");
+    });
   });
 });
