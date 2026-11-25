@@ -4,6 +4,19 @@ pub use commands::{get_cli_args, list_directory_files, read_file_content, save_f
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(target_os = "windows")]
+    {
+        if std::env::var_os("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS").is_none() {
+            // Safety: Called during startup before Webview initialization.
+            unsafe {
+                std::env::set_var(
+                    "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+                    "--proxy-bypass-list=<-loopback>;localhost;127.0.0.1;[::1];*.localhost",
+                );
+            }
+        }
+    }
+
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
