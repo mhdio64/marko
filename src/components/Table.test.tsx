@@ -91,14 +91,29 @@ describe("Visual Interactive Tables in Editor", () => {
 | B1 | B2 |
 `;
 
+    let editorInstance: any = null;
     const { container } = render(
-      <Editor initialContent={tableMarkdown} filePath="controls.md" />
+      <Editor
+        initialContent={tableMarkdown}
+        filePath="controls.md"
+        onEditorReady={(ed) => {
+          editorInstance = ed;
+        }}
+      />
     );
 
-    // Click on the first td to place cursor inside the table
-    const firstCell = container.querySelector("td");
-    expect(firstCell).toBeInTheDocument();
-    fireEvent.click(firstCell!);
+    // Place cursor inside the first td (tableCell)
+    act(() => {
+      let targetPos: number | null = null;
+      editorInstance.state.doc.descendants((node: any, pos: number) => {
+        if (node.type.name === "tableCell" && targetPos === null) {
+          targetPos = pos + 1;
+        }
+      });
+      if (targetPos !== null) {
+        editorInstance.commands.setTextSelection(targetPos);
+      }
+    });
 
     // Contextual toolbar should now be rendered
     const contextToolbar = screen.getByTestId("table-context-toolbar");

@@ -338,5 +338,26 @@ const x = 10;
       // Should automatically detect 'css' syntax
       expect(pre?.getAttribute("data-language")).toBe("css");
     });
+
+    it("forwards mouse wheel scrolling from textarea to source container in Source Mode", () => {
+      render(
+        <Editor
+          initialContent="# Long Document\n\nLine 1\nLine 2\nLine 3"
+          filePath="scroll-test.md"
+        />
+      );
+
+      // Switch to Source Mode
+      fireEvent.click(screen.getByRole("button", { name: /source mode/i }));
+      const textarea = screen.getByTestId("editor-source-textarea");
+      const container = screen.getByTestId("editor-source-mode");
+
+      // Initial scrollTop is 0
+      expect(container.scrollTop).toBe(0);
+
+      // Simulate mouse wheel event on textarea
+      fireEvent.wheel(textarea, { deltaY: 120 });
+      expect(container.scrollTop).toBe(120);
+    });
   });
 });

@@ -99,19 +99,9 @@ export const Editor: React.FC<EditorProps> = ({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [activeDirection, setActiveDirection] = useState<"rtl" | "ltr">("ltr");
 
-  const [isScrolling, setIsScrolling] = useState(false);
-  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  const handleScroll = useCallback(() => {
-    setIsScrolling(true);
-    if (scrollTimerRef.current) {
-      clearTimeout(scrollTimerRef.current);
-    }
-    scrollTimerRef.current = setTimeout(() => {
-      setIsScrolling(false);
-    }, 1000);
-  }, []);
+  const sourceContainerRef = useRef<HTMLDivElement>(null);
+  const previousInitialContentRef = useRef(initialContent);
 
   const adjustTextareaHeight = useCallback(() => {
     const el = textareaRef.current;
@@ -278,24 +268,19 @@ export const Editor: React.FC<EditorProps> = ({
 
   useEffect(() => {
     if (editor && !editor.isDestroyed) {
+      updateActiveDirection(editor);
       onEditorReady?.(editor);
     }
-  }, [editor, onEditorReady]);
+  }, [editor, onEditorReady, updateActiveDirection]);
 
-  // Synchronize when initialContent prop changes from outside
+  // Synchronize only when initialContent prop genuinely changes from outside
   useEffect(() => {
-    if (initialContent !== undefined) {
+    if (initialContent !== previousInitialContentRef.current) {
+      previousInitialContentRef.current = initialContent;
       setSourceContent(initialContent);
       latestContentRef.current = initialContent;
       if (editor && !editor.isDestroyed) {
-        const markdownStorage = (editor.storage as Record<string, any>).markdown;
-        const currentMd =
-          typeof markdownStorage?.getMarkdown === "function"
-            ? markdownStorage.getMarkdown()
-            : "";
-        if (currentMd !== initialContent) {
-          editor.commands.setContent(initialContent);
-        }
+        editor.commands.setContent(initialContent);
         updateActiveDirection(editor);
       }
       if (filePath) {
@@ -655,8 +640,7 @@ export const Editor: React.FC<EditorProps> = ({
       <main className="editor-body">
         {mode === "live" ? (
           <div
-            className={`editor-live-container ${isScrolling ? "is-scrolling" : ""}`}
-            onScroll={handleScroll}
+            className="editor-live-container"
             data-testid="editor-live-preview"
           >
             <div className="editor-reading-column">
@@ -665,8 +649,8 @@ export const Editor: React.FC<EditorProps> = ({
           </div>
         ) : (
           <div
-            className={`editor-source-container ${isScrolling ? "is-scrolling" : ""}`}
-            onScroll={handleScroll}
+            ref={sourceContainerRef}
+            className="editor-source-container"
             data-testid="editor-source-mode"
           >
             <div className="editor-reading-column">
@@ -677,6 +661,11 @@ export const Editor: React.FC<EditorProps> = ({
                 dir="auto"
                 value={sourceContent}
                 onChange={handleSourceChange}
+                onWheel={(e) => {
+                  if (sourceContainerRef.current) {
+                    sourceContainerRef.current.scrollTop += e.deltaY;
+                  }
+                }}
                 placeholder="Type markdown here..."
                 spellCheck={false}
                 autoFocus
