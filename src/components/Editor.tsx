@@ -114,6 +114,10 @@ export const Editor: React.FC<EditorProps> = ({
   useEffect(() => {
     if (mode === "source") {
       adjustTextareaHeight();
+      window.addEventListener("resize", adjustTextareaHeight);
+      return () => {
+        window.removeEventListener("resize", adjustTextareaHeight);
+      };
     }
   }, [mode, sourceContent, adjustTextareaHeight]);
 

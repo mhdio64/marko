@@ -162,7 +162,7 @@
 }
 
 .editor-source-textarea {
-  flex: 1;
+  flex: none;
   width: 100%;
   min-height: calc(100vh - 160px);
   box-sizing: border-box;
