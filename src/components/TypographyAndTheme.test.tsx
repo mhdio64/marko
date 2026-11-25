@@ -89,13 +89,17 @@ describe("Typography & GitHub Themes Verification", () => {
   });
 
   it("renders Viewer with proper container classes using CSS variables", () => {
-    render(<Viewer initialContent="Sample markdown preview" />);
-
+    // In default Live Preview mode
+    const { container, unmount } = render(<Viewer initialContent="Sample markdown preview" />);
     const contentContainer = screen.getByTestId("viewer-content");
     expect(contentContainer).toBeInTheDocument();
     expect(contentContainer.className).toContain("viewer-content-container");
+    expect(container.querySelector(".marko-editor")).toBeInTheDocument();
+    unmount();
 
-    const rawEl = contentContainer.querySelector(".viewer-markdown-raw");
+    // When raw mode is selected
+    render(<Viewer initialContent="Sample markdown preview" defaultEditing={false} />);
+    const rawEl = screen.getByTestId("viewer-content").querySelector(".viewer-markdown-raw");
     expect(rawEl).toBeInTheDocument();
   });
 });

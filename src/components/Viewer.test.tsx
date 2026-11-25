@@ -40,7 +40,7 @@ describe("Viewer component", () => {
       expect(tauriCore.invoke).toHaveBeenCalledWith("read_file_content", {
         path: "/path/to/picked.md",
       });
-      expect(screen.getByTestId("viewer-content").textContent).toContain(mockContent);
+      expect(screen.getByTestId("viewer-content").textContent).toContain("Document from Native File Picker");
     });
   });
 
@@ -53,7 +53,7 @@ describe("Viewer component", () => {
 
   it("renders initial content if provided", () => {
     render(<Viewer initialContent="# Hello from initial content" />);
-    expect(screen.getByTestId("viewer-content")).toHaveTextContent("# Hello from initial content");
+    expect(screen.getByTestId("viewer-content")).toHaveTextContent("Hello from initial content");
   });
 
   it("loads and displays markdown file content via read_file_content IPC", async () => {
@@ -73,7 +73,7 @@ describe("Viewer component", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByTestId("viewer-content").textContent).toContain(mockContent);
+      expect(screen.getByTestId("viewer-content").textContent).toContain("سلام دنیا");
     });
   });
 
@@ -103,22 +103,25 @@ describe("Viewer component", () => {
       expect(tauriCore.invoke).toHaveBeenCalledWith("read_file_content", {
         path: "C:/docs/auto.md",
       });
-      expect(screen.getByTestId("viewer-content").textContent).toContain(mockContent);
+      expect(screen.getByTestId("viewer-content").textContent).toContain("Auto loaded file content");
     });
   });
 
-  it("toggles between raw view and Live Editor when toggle button is clicked", () => {
+  it("renders Live Editor by default and toggles to raw view when toggle button is clicked", () => {
     render(<Viewer initialContent="# Raw markdown" defaultShowPathBar={true} />);
 
-    expect(screen.getByRole("button", { name: /live editor/i })).toBeInTheDocument();
-    expect(screen.getByText("# Raw markdown")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /live editor/i }));
-
+    // Starts in Live Editor by default
     expect(screen.getByTestId("editor-live-preview")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /view raw/i })).toBeInTheDocument();
 
+    // Toggle to raw view
     fireEvent.click(screen.getByRole("button", { name: /view raw/i }));
-    expect(screen.queryByTestId("editor-live-preview")).not.toBeInTheDocument();
+
+    expect(screen.getByText("# Raw markdown")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /live editor/i })).toBeInTheDocument();
+
+    // Toggle back to Live Editor
+    fireEvent.click(screen.getByRole("button", { name: /live editor/i }));
+    expect(screen.getByTestId("editor-live-preview")).toBeInTheDocument();
   });
 });

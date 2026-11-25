@@ -14,8 +14,17 @@ import { saveFileAtomic } from "../services/fileService";
 import {
   Eye,
   Code,
+  Bold,
+  Italic,
+  Heading1,
+  Heading2,
+  List,
+  ListOrdered,
+  Quote,
+  SquareCode,
   Table as TableIcon,
-  ArrowLeftRight,
+  AlignRight,
+  AlignLeft,
   Trash2,
   CheckCircle2,
   Loader2,
@@ -264,6 +273,28 @@ export const Editor: React.FC<EditorProps> = ({
       } else if (
         (e.ctrlKey || e.metaKey) &&
         e.shiftKey &&
+        (e.key === "R" || e.key === "r")
+      ) {
+        if (mode === "live" && editor && !editor.isDestroyed) {
+          e.preventDefault();
+          e.stopPropagation();
+          editor.chain().focus().setBlockDirection("rtl").run();
+          setActiveDirection("rtl");
+        }
+      } else if (
+        (e.ctrlKey || e.metaKey) &&
+        e.shiftKey &&
+        (e.key === "L" || e.key === "l")
+      ) {
+        if (mode === "live" && editor && !editor.isDestroyed) {
+          e.preventDefault();
+          e.stopPropagation();
+          editor.chain().focus().setBlockDirection("ltr").run();
+          setActiveDirection("ltr");
+        }
+      } else if (
+        (e.ctrlKey || e.metaKey) &&
+        e.shiftKey &&
         (e.key === "D" || e.key === "d" || e.key === "X" || e.key === "x")
       ) {
         if (mode === "live" && editor && !editor.isDestroyed) {
@@ -295,22 +326,20 @@ export const Editor: React.FC<EditorProps> = ({
         <div className="editor-toolbar-actions">
           <button
             type="button"
-            className="editor-toolbar-btn mode-toggle-btn"
+            className={`editor-toolbar-btn mode-toggle-btn ${mode === "source" ? "is-active" : ""}`}
             onClick={toggleMode}
-            title="Toggle Live Preview / Source Mode (Ctrl+/)"
+            title={
+              mode === "live"
+                ? "Switch to Source Mode (Ctrl+/)"
+                : "Switch to Live Preview (Ctrl+/)"
+            }
+            aria-label={mode === "live" ? "Switch to Source Mode" : "Switch to Live Preview"}
+            data-testid="mode-toggle-btn"
           >
-            {mode === "live" ? (
-              <>
-                <Code size={13} style={{ marginRight: 4, verticalAlign: "middle" }} />
-                Source Mode (Ctrl+/)
-              </>
-            ) : (
-              <>
-                <Eye size={13} style={{ marginRight: 4, verticalAlign: "middle" }} />
-                Live Preview (Ctrl+/)
-              </>
-            )}
+            {mode === "live" ? <Code size={15} /> : <Eye size={15} />}
           </button>
+
+          <span className="toolbar-divider" />
 
           {mode === "live" && editor && (
             <div className="editor-format-group" role="toolbar" aria-label="Formatting options">
@@ -318,65 +347,76 @@ export const Editor: React.FC<EditorProps> = ({
                 type="button"
                 className={`format-btn ${editor.isActive("bold") ? "is-active" : ""}`}
                 onClick={() => editor.chain().focus().toggleBold().run()}
-                title="Bold"
+                title="Bold (Ctrl+B)"
+                aria-label="Bold"
               >
-                <strong>B</strong>
+                <Bold size={14} />
               </button>
               <button
                 type="button"
                 className={`format-btn ${editor.isActive("italic") ? "is-active" : ""}`}
                 onClick={() => editor.chain().focus().toggleItalic().run()}
-                title="Italic"
+                title="Italic (Ctrl+I)"
+                aria-label="Italic"
               >
-                <em>I</em>
+                <Italic size={14} />
               </button>
               <button
                 type="button"
                 className={`format-btn ${editor.isActive("heading", { level: 1 }) ? "is-active" : ""}`}
                 onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
                 title="Heading 1"
+                aria-label="Heading 1"
               >
-                H1
+                <Heading1 size={14} />
               </button>
               <button
                 type="button"
                 className={`format-btn ${editor.isActive("heading", { level: 2 }) ? "is-active" : ""}`}
                 onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
                 title="Heading 2"
+                aria-label="Heading 2"
               >
-                H2
+                <Heading2 size={14} />
               </button>
+
+              <span className="toolbar-divider" />
+
               <button
                 type="button"
                 className={`format-btn ${editor.isActive("bulletList") ? "is-active" : ""}`}
                 onClick={() => editor.chain().focus().toggleBulletList().run()}
                 title="Bullet List"
+                aria-label="Bullet List"
               >
-                • List
+                <List size={14} />
               </button>
               <button
                 type="button"
                 className={`format-btn ${editor.isActive("orderedList") ? "is-active" : ""}`}
                 onClick={() => editor.chain().focus().toggleOrderedList().run()}
                 title="Numbered List"
+                aria-label="Numbered List"
               >
-                1. List
+                <ListOrdered size={14} />
               </button>
               <button
                 type="button"
                 className={`format-btn ${editor.isActive("blockquote") ? "is-active" : ""}`}
                 onClick={() => editor.chain().focus().toggleBlockquote().run()}
                 title="Blockquote"
+                aria-label="Blockquote"
               >
-                “ Quote
+                <Quote size={14} />
               </button>
               <button
                 type="button"
                 className={`format-btn ${editor.isActive("codeBlock") ? "is-active" : ""}`}
                 onClick={() => editor.chain().focus().toggleCodeBlock().run()}
                 title="Code Block"
+                aria-label="Code Block"
               >
-                &lt;/&gt;
+                <SquareCode size={14} />
               </button>
               <button
                 type="button"
@@ -392,22 +432,36 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Insert Table"
                 aria-label="Insert Table"
               >
-                <TableIcon size={13} style={{ marginRight: 4, verticalAlign: "middle" }} />
-                Table
+                <TableIcon size={14} />
+              </button>
+
+              <span className="toolbar-divider" />
+
+              <button
+                type="button"
+                data-testid="direction-rtl-btn"
+                className={`format-btn direction-btn ${activeDirection === "rtl" ? "is-active is-rtl" : ""}`}
+                onClick={() => {
+                  editor.chain().focus().setBlockDirection("rtl").run();
+                  setActiveDirection("rtl");
+                }}
+                title="Right-to-Left / راست‌چین (Ctrl+Shift+R)"
+                aria-label="Right-to-Left Direction"
+              >
+                <AlignRight size={14} />
               </button>
               <button
                 type="button"
-                data-testid="direction-toggle-btn"
-                className={`format-btn direction-toggle-btn ${activeDirection === "rtl" ? "is-rtl" : ""}`}
+                data-testid="direction-ltr-btn"
+                className={`format-btn direction-btn ${activeDirection === "ltr" ? "is-active is-ltr" : ""}`}
                 onClick={() => {
-                  editor.chain().focus().toggleBlockDirection().run();
-                  updateActiveDirection(editor);
+                  editor.chain().focus().setBlockDirection("ltr").run();
+                  setActiveDirection("ltr");
                 }}
-                title={`Toggle Direction (Ctrl+Shift+D) - Current: ${activeDirection.toUpperCase()}`}
-                aria-label={`Toggle Direction - Current: ${activeDirection.toUpperCase()}`}
+                title="Left-to-Right / چپ‌چین (Ctrl+Shift+L)"
+                aria-label="Left-to-Right Direction"
               >
-                <ArrowLeftRight size={13} style={{ marginRight: 4, verticalAlign: "middle" }} />
-                {activeDirection === "rtl" ? "RTL" : "LTR"}
+                <AlignLeft size={14} />
               </button>
             </div>
           )}
@@ -531,20 +585,24 @@ export const Editor: React.FC<EditorProps> = ({
       <main className="editor-body">
         {mode === "live" ? (
           <div className="editor-live-container" data-testid="editor-live-preview">
-            <EditorContent editor={editor} className="tiptap-content" />
+            <div className="editor-reading-column">
+              <EditorContent editor={editor} className="tiptap-content" />
+            </div>
           </div>
         ) : (
-          <div className="editor-source-container">
-            <textarea
-              data-testid="editor-source-textarea"
-              className="editor-source-textarea"
-              dir="auto"
-              value={sourceContent}
-              onChange={handleSourceChange}
-              placeholder="Type markdown here..."
-              spellCheck={false}
-              autoFocus
-            />
+          <div className="editor-source-container" data-testid="editor-source-mode">
+            <div className="editor-reading-column">
+              <textarea
+                data-testid="editor-source-textarea"
+                className="editor-source-textarea"
+                dir="auto"
+                value={sourceContent}
+                onChange={handleSourceChange}
+                placeholder="Type markdown here..."
+                spellCheck={false}
+                autoFocus
+              />
+            </div>
           </div>
         )}
       </main>

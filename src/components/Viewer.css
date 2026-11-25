@@ -132,8 +132,9 @@
 
 .viewer-content-container {
   flex: 1;
-  overflow: auto;
-  padding: 20px 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   background-color: var(--color-canvas-default, #ffffff);
   color: var(--color-fg-default, #1f2328);
 }

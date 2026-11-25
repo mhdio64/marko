@@ -20,6 +20,14 @@ _Avoid_: Section, element
 Automatic detection and assignment of text direction (RTL or LTR) to a block based on its first strong Unicode character.
 _Avoid_: Auto-align, text flipping
 
+**Manual Direction**:
+Explicit assignment of text direction (RTL or LTR) to an active block or selection by the user, superseding Auto-Direction.
+_Avoid_: Force align, hard-coded direction
+
+**Reading Column**:
+Centered content container with constrained maximum width and responsive horizontal padding ensuring comfortable margin spacing and optimal line measure.
+_Avoid_: Text box, content gutter
+
 **Smart Paste**:
 Pipeline that converts structured HTML/rich-text clipboard data into clean GitHub-Flavored Markdown while preserving tables, code blocks, and language tags.
 _Avoid_: Rich paste, format preservation

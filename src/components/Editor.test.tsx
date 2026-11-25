@@ -214,7 +214,7 @@ const x = 10;
       expect(pre).toHaveAttribute("dir", "ltr");
     });
 
-    it("displays direction toggle button in toolbar and updates on click", async () => {
+    it("displays separate minimal RTL and LTR direction buttons in toolbar and updates on click", async () => {
       render(
         <Editor
           initialContent="سلام دنیا"
@@ -222,20 +222,22 @@ const x = 10;
         />
       );
 
-      const toggleBtn = screen.getByTestId("direction-toggle-btn");
-      expect(toggleBtn).toBeInTheDocument();
-      expect(toggleBtn).toHaveTextContent(/RTL/i);
+      const rtlBtn = screen.getByTestId("direction-rtl-btn");
+      const ltrBtn = screen.getByTestId("direction-ltr-btn");
+      expect(rtlBtn).toBeInTheDocument();
+      expect(ltrBtn).toBeInTheDocument();
+      expect(rtlBtn).toHaveClass("is-active");
 
-      // Click to toggle to LTR
-      fireEvent.click(toggleBtn);
-      expect(toggleBtn).toHaveTextContent(/LTR/i);
+      // Click LTR button
+      fireEvent.click(ltrBtn);
+      expect(ltrBtn).toHaveClass("is-active");
 
-      // Click to toggle back to RTL
-      fireEvent.click(toggleBtn);
-      expect(toggleBtn).toHaveTextContent(/RTL/i);
+      // Click RTL button
+      fireEvent.click(rtlBtn);
+      expect(rtlBtn).toHaveClass("is-active");
     });
 
-    it("toggles block direction with Ctrl+Shift+D keyboard shortcut", () => {
+    it("changes block direction with Ctrl+Shift+R and Ctrl+Shift+L keyboard shortcuts", () => {
       const { container } = render(
         <Editor
           initialContent="سلام دنیا"
@@ -243,17 +245,25 @@ const x = 10;
         />
       );
 
-      const toggleBtn = screen.getByTestId("direction-toggle-btn");
-      expect(toggleBtn).toHaveTextContent(/RTL/i);
+      const rtlBtn = screen.getByTestId("direction-rtl-btn");
+      const ltrBtn = screen.getByTestId("direction-ltr-btn");
+      expect(rtlBtn).toHaveClass("is-active");
 
-      // Press Ctrl+Shift+D
+      // Press Ctrl+Shift+L for LTR
       fireEvent.keyDown(container.firstChild as Element, {
-        key: "D",
+        key: "L",
         ctrlKey: true,
         shiftKey: true,
       });
+      expect(ltrBtn).toHaveClass("is-active");
 
-      expect(toggleBtn).toHaveTextContent(/LTR/i);
+      // Press Ctrl+Shift+R for RTL
+      fireEvent.keyDown(container.firstChild as Element, {
+        key: "R",
+        ctrlKey: true,
+        shiftKey: true,
+      });
+      expect(rtlBtn).toHaveClass("is-active");
     });
 
     it("integrates SmartPaste to convert pasted AI HTML into markdown", () => {

@@ -18,7 +18,7 @@ export const Viewer: React.FC<ViewerProps> = ({
   initialContent = "",
   onContentChange,
   onFileLoaded,
-  defaultEditing = false,
+  defaultEditing = true,
   defaultShowPathBar = false,
 }) => {
   const [currentPath, setCurrentPath] = useState(filePath || "");
