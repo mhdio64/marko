@@ -1,5 +1,6 @@
 import React from "react";
 import { useTabs } from "../context/TabContext";
+import { X, Plus } from "lucide-react";
 import "./TabBar.css";
 
 export interface TabBarProps {
@@ -52,8 +53,9 @@ export const TabBar: React.FC<TabBarProps> = ({ className = "" }) => {
                   closeTab(tab.id);
                 }}
                 data-testid={`tab-close-${tab.id}`}
+                title="Close tab"
               >
-                &times;
+                <X size={12} strokeWidth={2.2} />
               </button>
             </div>
           );
@@ -65,9 +67,9 @@ export const TabBar: React.FC<TabBarProps> = ({ className = "" }) => {
         aria-label="New tab"
         onClick={() => createUntitledTab()}
         data-testid="new-tab-btn"
-        title="New document"
+        title="New document (Ctrl+N)"
       >
-        +
+        <Plus size={14} strokeWidth={2.2} />
       </button>
     </div>
   );

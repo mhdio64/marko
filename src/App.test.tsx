@@ -50,19 +50,19 @@ describe("App Desktop Shell", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });
 
-  it("toggles sidebar visibility when toggle button is clicked", () => {
+  it("toggles sidebar visibility when toggle button is clicked (starts collapsed by default)", () => {
     const { container } = render(<App />);
 
     const sidebar = container.querySelector(".marko-sidebar");
-    expect(sidebar).toHaveClass("open");
+    expect(sidebar).toHaveClass("collapsed");
 
     const toggleBtn = screen.getByRole("button", { name: /toggle sidebar/i });
     fireEvent.click(toggleBtn);
 
-    expect(sidebar).toHaveClass("collapsed");
+    expect(sidebar).toHaveClass("open");
 
     fireEvent.click(toggleBtn);
-    expect(sidebar).toHaveClass("open");
+    expect(sidebar).toHaveClass("collapsed");
   });
 
   it("supports creating new tabs and switching between them", () => {

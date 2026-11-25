@@ -12,10 +12,17 @@ describe("Viewer component", () => {
     vi.clearAllMocks();
   });
 
-  it("renders with initial placeholder or empty state", () => {
+  it("does not show file path input bar by default per user requirement", () => {
     render(<Viewer />);
+    expect(screen.queryByPlaceholderText(/enter file path/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /open file path/i })).toBeInTheDocument();
+    expect(screen.getByTestId("viewer-content")).toHaveTextContent(/no document opened/i);
+  });
+
+  it("renders with file path input when defaultShowPathBar is enabled", () => {
+    render(<Viewer defaultShowPathBar={true} />);
     expect(screen.getByPlaceholderText(/enter file path/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /open/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^open$/i })).toBeInTheDocument();
     expect(screen.getByTestId("viewer-content")).toHaveTextContent(/no document opened/i);
   });
 
@@ -28,10 +35,10 @@ describe("Viewer component", () => {
     const mockContent = "# سلام دنیا\nWelcome to Marko Markdown Viewer.";
     vi.mocked(tauriCore.invoke).mockResolvedValueOnce(mockContent);
 
-    render(<Viewer />);
+    render(<Viewer defaultShowPathBar={true} />);
 
     const input = screen.getByPlaceholderText(/enter file path/i);
-    const button = screen.getByRole("button", { name: /open/i });
+    const button = screen.getByRole("button", { name: /^open$/i });
 
     fireEvent.change(input, { target: { value: "C:/docs/sample.md" } });
     fireEvent.click(button);
@@ -48,10 +55,10 @@ describe("Viewer component", () => {
   it("displays error message when read_file_content IPC rejects", async () => {
     vi.mocked(tauriCore.invoke).mockRejectedValueOnce("Failed to read file: Not found");
 
-    render(<Viewer />);
+    render(<Viewer defaultShowPathBar={true} />);
 
     const input = screen.getByPlaceholderText(/enter file path/i);
-    const button = screen.getByRole("button", { name: /open/i });
+    const button = screen.getByRole("button", { name: /^open$/i });
 
     fireEvent.change(input, { target: { value: "missing.md" } });
     fireEvent.click(button);
@@ -76,7 +83,7 @@ describe("Viewer component", () => {
   });
 
   it("toggles between raw view and Live Editor when toggle button is clicked", () => {
-    render(<Viewer initialContent="# Raw markdown" />);
+    render(<Viewer initialContent="# Raw markdown" defaultShowPathBar={true} />);
 
     expect(screen.getByRole("button", { name: /live editor/i })).toBeInTheDocument();
     expect(screen.getByText("# Raw markdown")).toBeInTheDocument();

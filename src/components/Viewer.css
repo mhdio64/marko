@@ -12,15 +12,15 @@
 .viewer-toolbar {
   display: flex;
   gap: 8px;
-  padding: 10px 16px;
+  padding: 8px 16px;
   background-color: var(--color-canvas-subtle, #f6f8fa);
   border-bottom: 1px solid var(--color-border-default, #d0d7de);
 }
 
 .viewer-path-input {
   flex: 1;
-  padding: 6px 12px;
-  font-size: 14px;
+  padding: 5px 10px;
+  font-size: 13px;
   border: 1px solid var(--color-border-default, #d0d7de);
   border-radius: 6px;
   outline: none;
@@ -35,8 +35,8 @@
 }
 
 .viewer-open-btn {
-  padding: 6px 16px;
-  font-size: 14px;
+  padding: 5px 14px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-fg-on-emphasis, #ffffff);
   background-color: var(--color-success-emphasis, #1f883d);
@@ -57,8 +57,8 @@
 }
 
 .viewer-edit-toggle-btn {
-  padding: 6px 14px;
-  font-size: 14px;
+  padding: 5px 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-fg-default, #1f2328);
   background-color: var(--color-canvas-default, #ffffff);
@@ -74,8 +74,26 @@
   border-color: var(--color-border-default, #d0d7de);
 }
 
+.viewer-toggle-path-btn {
+  margin-top: 14px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-fg-muted, #656d76);
+  background-color: var(--color-canvas-subtle, #f6f8fa);
+  border: 1px solid var(--color-border-default, #d0d7de);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.viewer-toggle-path-btn:hover {
+  background-color: var(--color-canvas-inset, #eaeef2);
+  color: var(--color-fg-default, #1f2328);
+}
+
 .viewer-error-banner {
-  padding: 10px 16px;
+  padding: 8px 16px;
   background-color: var(--color-danger-subtle, #ffebe9);
   color: var(--color-danger-fg, #cf222e);
   border-bottom: 1px solid var(--color-danger-emphasis, #cf222e);
@@ -86,7 +104,7 @@
 .viewer-content-container {
   flex: 1;
   overflow: auto;
-  padding: 24px;
+  padding: 20px 24px;
   background-color: var(--color-canvas-default, #ffffff);
   color: var(--color-fg-default, #1f2328);
 }
@@ -98,8 +116,6 @@
   line-height: var(--lh-relaxed, 1.6);
   white-space: pre-wrap;
   word-break: break-word;
-  background-color: var(--color-canvas-default, #ffffff);
-  color: var(--color-fg-default, #1f2328);
 }
 
 .viewer-empty-state {
@@ -108,18 +124,21 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: var(--color-fg-muted, #656d76);
   text-align: center;
-  font-family: var(--font-sans);
+  color: var(--color-fg-muted, #656d76);
+  user-select: none;
 }
 
 .viewer-empty-title {
   font-size: 18px;
   font-weight: 600;
-  margin-bottom: 4px;
+  margin: 0 0 8px 0;
+  color: var(--color-fg-default, #1f2328);
 }
 
 .viewer-empty-subtitle {
   font-size: 14px;
   margin: 0;
+  max-width: 400px;
+  line-height: 1.5;
 }

@@ -5,6 +5,7 @@ import {
   exportPdf,
 } from "../utils/exportService";
 import { useTabs } from "../context/TabContext";
+import { Share2, ChevronDown, ChevronUp, Printer, Globe, Copy } from "lucide-react";
 import "./ExportMenu.css";
 
 export interface ExportMenuProps {
@@ -80,10 +81,11 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({
       }
     };
 
-    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
+
     return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen]);
@@ -94,10 +96,7 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({
       if (onCopyHtml) {
         onCopyHtml();
       } else {
-        await copyFormattedHtml({
-          markdown: effectiveContent,
-          title: effectiveTitle,
-        });
+        await copyFormattedHtml({ markdown: effectiveContent, title: effectiveTitle });
       }
       showToast("HTML copied to clipboard", "success");
     } catch (err: unknown) {
@@ -112,10 +111,7 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({
       if (onExportHtml) {
         onExportHtml();
       } else {
-        exportStandaloneHtml({
-          markdown: effectiveContent,
-          title: effectiveTitle,
-        });
+        exportStandaloneHtml({ markdown: effectiveContent, title: effectiveTitle });
       }
       showToast("HTML exported successfully", "success");
     } catch (err: unknown) {
@@ -152,11 +148,11 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({
         title="Export Capabilities (PDF, HTML, Rich Formatted Copy)"
       >
         <span className="export-menu-icon" aria-hidden="true">
-          📤
+          <Share2 size={13} />
         </span>
         <span className="export-menu-label">Export</span>
         <span className="export-menu-caret" aria-hidden="true">
-          {isOpen ? "▲" : "▼"}
+          {isOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </span>
       </button>
 
@@ -174,7 +170,7 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({
             onClick={handleExportPdf}
           >
             <span className="export-item-icon" aria-hidden="true">
-              📄
+              <Printer size={15} />
             </span>
             <div className="export-item-details">
               <span className="export-item-title">Export to PDF</span>
@@ -190,7 +186,7 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({
             onClick={handleExportHtml}
           >
             <span className="export-item-icon" aria-hidden="true">
-              🌐
+              <Globe size={15} />
             </span>
             <div className="export-item-details">
               <span className="export-item-title">Export to HTML</span>
@@ -206,7 +202,7 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({
             onClick={handleCopyFormattedHtml}
           >
             <span className="export-item-icon" aria-hidden="true">
-              📋
+              <Copy size={15} />
             </span>
             <div className="export-item-details">
               <span className="export-item-title">Copy Formatted HTML</span>
@@ -222,10 +218,7 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({
           aria-live="polite"
           className={`export-toast export-toast-${toast.type}`}
         >
-          <span className="export-toast-icon">
-            {toast.type === "success" ? "✓" : "⚠"}
-          </span>
-          <span className="export-toast-message">{toast.message}</span>
+          {toast.message}
         </div>
       )}
     </div>

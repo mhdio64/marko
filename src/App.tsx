@@ -6,10 +6,12 @@ import { Viewer } from "./components/Viewer";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { ExportMenu } from "./components/ExportMenu";
 import { getCliArgs } from "./services/fileService";
+import { PanelLeft, FileText } from "lucide-react";
 import "./App.css";
 
 function AppContent() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  // Sidebar is hidden by default per user request
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { activeTab, updateTabContent, openTab } = useTabs();
 
   // Handle OS file association and CLI arguments on startup
@@ -39,10 +41,12 @@ function AppContent() {
             onClick={() => setIsSidebarOpen((prev) => !prev)}
             title="Toggle sidebar"
           >
-            ☰
+            <PanelLeft size={16} />
           </button>
           <div className="marko-brand">
-            <span className="marko-logo-symbol">M</span>
+            <span className="marko-logo-symbol">
+              <FileText size={15} />
+            </span>
             <span className="marko-title">Marko</span>
           </div>
         </div>

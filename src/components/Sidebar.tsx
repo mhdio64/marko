@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useTabs } from "../context/TabContext";
 import { listDirectoryFiles } from "../services/fileService";
+import { X, Clock, Folder, FileText, Trash2, FolderSearch } from "lucide-react";
 import "./Sidebar.css";
 
 export interface SidebarProps {
@@ -64,7 +65,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             aria-label="Close sidebar"
             onClick={onClose}
           >
-            &times;
+            <X size={15} />
           </button>
         )}
       </div>
@@ -73,7 +74,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Section 1: Recent Files */}
         <section className="sidebar-section">
           <div className="sidebar-section-header">
-            <h3 className="sidebar-section-title">Recent Files</h3>
+            <h3 className="sidebar-section-title">
+              <Clock size={13} style={{ marginRight: 6, verticalAlign: "middle" }} />
+              Recent Files
+            </h3>
             {recentFiles.length > 0 && (
               <button
                 type="button"
@@ -81,6 +85,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={clearRecentFiles}
                 title="Clear recent files"
               >
+                <Trash2 size={12} style={{ marginRight: 3, verticalAlign: "middle" }} />
                 Clear
               </button>
             )}
@@ -97,7 +102,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   title={file}
                   onClick={() => openTab(file)}
                 >
-                  <span className="file-icon">📄</span>
+                  <span className="file-icon">
+                    <FileText size={13} />
+                  </span>
                   <span className="file-name">{getBasename(file)}</span>
                 </button>
               ))
@@ -108,7 +115,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Section 2: Workspace Folder */}
         <section className="sidebar-section">
           <div className="sidebar-section-header">
-            <h3 className="sidebar-section-title">Workspace Folder</h3>
+            <h3 className="sidebar-section-title">
+              <Folder size={13} style={{ marginRight: 6, verticalAlign: "middle" }} />
+              Workspace Folder
+            </h3>
           </div>
           <form className="sidebar-folder-form" onSubmit={handleScanFolder}>
             <input
@@ -125,6 +135,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className="sidebar-folder-btn"
               disabled={isScanning || !folderPath.trim()}
             >
+              <FolderSearch size={13} style={{ marginRight: 4, verticalAlign: "middle" }} />
               {isScanning ? "Scanning..." : "Open Folder"}
             </button>
           </form>
@@ -147,7 +158,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 title={file}
                 onClick={() => openTab(file)}
               >
-                <span className="file-icon">📝</span>
+                <span className="file-icon">
+                  <FileText size={13} />
+                </span>
                 <span className="file-name">{getBasename(file)}</span>
               </button>
             ))}

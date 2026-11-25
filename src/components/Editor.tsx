@@ -11,6 +11,16 @@ import { MathInline, MathBlock } from "../extensions/Math";
 import { Frontmatter } from "../extensions/Frontmatter";
 import { detectDirection } from "../utils/bidi";
 import { saveFileAtomic } from "../services/fileService";
+import {
+  Eye,
+  Code,
+  Table as TableIcon,
+  ArrowLeftRight,
+  Trash2,
+  CheckCircle2,
+  Loader2,
+  AlertCircle,
+} from "lucide-react";
 import "./Editor.css";
 import "../styles/extendedSyntax.css";
 
@@ -289,7 +299,17 @@ export const Editor: React.FC<EditorProps> = ({
             onClick={toggleMode}
             title="Toggle Live Preview / Source Mode (Ctrl+/)"
           >
-            {mode === "live" ? "Source Mode (Ctrl+/)" : "Live Preview (Ctrl+/)"}
+            {mode === "live" ? (
+              <>
+                <Code size={13} style={{ marginRight: 4, verticalAlign: "middle" }} />
+                Source Mode (Ctrl+/)
+              </>
+            ) : (
+              <>
+                <Eye size={13} style={{ marginRight: 4, verticalAlign: "middle" }} />
+                Live Preview (Ctrl+/)
+              </>
+            )}
           </button>
 
           {mode === "live" && editor && (
@@ -372,7 +392,8 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Insert Table"
                 aria-label="Insert Table"
               >
-                ⊞ Table
+                <TableIcon size={13} style={{ marginRight: 4, verticalAlign: "middle" }} />
+                Table
               </button>
               <button
                 type="button"
@@ -385,7 +406,8 @@ export const Editor: React.FC<EditorProps> = ({
                 title={`Toggle Direction (Ctrl+Shift+D) - Current: ${activeDirection.toUpperCase()}`}
                 aria-label={`Toggle Direction - Current: ${activeDirection.toUpperCase()}`}
               >
-                {activeDirection === "rtl" ? "⇄ RTL" : "⇄ LTR"}
+                <ArrowLeftRight size={13} style={{ marginRight: 4, verticalAlign: "middle" }} />
+                {activeDirection === "rtl" ? "RTL" : "LTR"}
               </button>
             </div>
           )}
@@ -425,7 +447,8 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Delete Row"
                 aria-label="Delete Row"
               >
-                - Del Row
+                <Trash2 size={12} style={{ marginRight: 3, verticalAlign: "middle" }} />
+                Del Row
               </button>
               <span className="toolbar-separator" />
               <button
@@ -456,7 +479,8 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Delete Column"
                 aria-label="Delete Column"
               >
-                - Del Col
+                <Trash2 size={12} style={{ marginRight: 3, verticalAlign: "middle" }} />
+                Del Col
               </button>
               <span className="toolbar-separator" />
               <button
@@ -467,7 +491,8 @@ export const Editor: React.FC<EditorProps> = ({
                 title="Delete Table"
                 aria-label="Delete Table"
               >
-                🗑 Del Table
+                <Trash2 size={12} style={{ marginRight: 3, verticalAlign: "middle" }} />
+                Del Table
               </button>
             </div>
           )}
@@ -480,9 +505,24 @@ export const Editor: React.FC<EditorProps> = ({
             className={`save-indicator status-${saveStatus}`}
             title={saveError || undefined}
           >
-            {saveStatus === "saving" && "Saving..."}
-            {saveStatus === "saved" && "Saved"}
-            {saveStatus === "error" && "Save Error"}
+            {saveStatus === "saving" && (
+              <>
+                <Loader2 size={12} className="spin" style={{ marginRight: 4, verticalAlign: "middle" }} />
+                Saving...
+              </>
+            )}
+            {saveStatus === "saved" && (
+              <>
+                <CheckCircle2 size={12} style={{ marginRight: 4, verticalAlign: "middle" }} />
+                Saved
+              </>
+            )}
+            {saveStatus === "error" && (
+              <>
+                <AlertCircle size={12} style={{ marginRight: 4, verticalAlign: "middle" }} />
+                Save Error
+              </>
+            )}
             {saveStatus === "idle" && ""}
           </span>
         </div>
