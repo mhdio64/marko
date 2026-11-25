@@ -18,4 +18,5 @@
 - [x] Implement syntax folding and expansion extension/decorations in Editor (`ObsidianLivePreview.ts`).
 - [x] Style folded/expanded delimiter states in `Editor.css`.
 - [x] Add unit tests for cursor-based syntax expansion and folding in `Editor.test.tsx` and `Viewer.test.tsx`.
-- [x] Run full test suites and verify build (18 test files, 168 tests passing).
+- [x] Run full test suites and verify build (18 test files, 169 tests passing, Cargo tests passing).
+- [x] Fix active typing cursor jump & setContent reset loop in `Editor.tsx` and `Viewer.tsx`.
