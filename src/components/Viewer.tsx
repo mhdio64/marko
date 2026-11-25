@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { readFileContent, openFileDialog } from "../services/fileService";
 import { Editor } from "./Editor";
 import { FolderOpen } from "lucide-react";
@@ -53,8 +53,11 @@ export const Viewer: React.FC<ViewerProps> = ({
     [onContentChange, onFileLoaded]
   );
 
+  const loadedFilePathRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (filePath) {
+    if (filePath && filePath !== loadedFilePathRef.current) {
+      loadedFilePathRef.current = filePath;
       setCurrentPath(filePath);
       loadFile(filePath);
     }

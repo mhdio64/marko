@@ -259,6 +259,8 @@ export const Editor: React.FC<EditorProps> = ({
         typeof markdownStorage?.getMarkdown === "function"
           ? markdownStorage.getMarkdown()
           : editor.getText();
+      latestContentRef.current = md;
+      previousInitialContentRef.current = md;
       setSourceContent(md);
       onContentChange?.(md);
       triggerDebouncedSave(md);
@@ -281,10 +283,14 @@ export const Editor: React.FC<EditorProps> = ({
 
   // Synchronize only when initialContent prop genuinely changes from outside
   useEffect(() => {
-    if (initialContent !== previousInitialContentRef.current) {
+    if (
+      initialContent !== undefined &&
+      initialContent !== latestContentRef.current &&
+      initialContent !== previousInitialContentRef.current
+    ) {
       previousInitialContentRef.current = initialContent;
-      setSourceContent(initialContent);
       latestContentRef.current = initialContent;
+      setSourceContent(initialContent);
       if (editor && !editor.isDestroyed) {
         editor.commands.setContent(initialContent);
         updateActiveDirection(editor);

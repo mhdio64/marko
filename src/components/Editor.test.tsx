@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import { Editor } from "./Editor";
@@ -458,6 +459,35 @@ const x = 10;
 
       // Delimiters should fold
       expect(container.querySelector(".obsidian-link-delimiter")).not.toBeInTheDocument();
+    });
+    it("preserves cursor and does not call setContent when typing with onContentChange updating parent state", () => {
+      let editorInstance: any = null;
+      function Wrapper() {
+        const [text, setText] = useState("Initial text");
+        return (
+          <Editor
+            initialContent={text}
+            onContentChange={setText}
+            onEditorReady={(ed) => {
+              editorInstance = ed;
+            }}
+          />
+        );
+      }
+
+      render(<Wrapper />);
+
+      act(() => {
+        editorInstance.commands.setTextSelection(13);
+      });
+
+      const setContentSpy = vi.spyOn(editorInstance.commands, "setContent");
+
+      act(() => {
+        editorInstance.commands.insertContent("!");
+      });
+
+      expect(setContentSpy).not.toHaveBeenCalled();
     });
   });
 });
