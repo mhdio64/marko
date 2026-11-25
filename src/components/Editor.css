@@ -175,6 +175,8 @@
   line-height: var(--lh-relaxed, 1.6);
   background-color: transparent;
   color: var(--color-fg-default, #1f2328);
+  unicode-bidi: plaintext;
+  text-align: start;
 }
 
 /* TipTap ProseMirror content styling */
@@ -306,12 +308,17 @@ li[dir="rtl"] {
 .tiptap-content .ProseMirror pre[dir="ltr"],
 .tiptap-content .ProseMirror pre[dir="rtl"],
 .tiptap-content .ProseMirror [dir="rtl"] pre,
-.tiptap-content .ProseMirror [dir="rtl"] code,
-.tiptap-content .ProseMirror code,
-pre,
-code {
+pre {
   direction: ltr !important;
   text-align: left !important;
+  unicode-bidi: isolate;
+  font-family: var(--font-mono);
+}
+
+.tiptap-content .ProseMirror code,
+.tiptap-content .ProseMirror [dir="rtl"] code,
+code {
+  direction: ltr !important;
   unicode-bidi: isolate;
   font-family: var(--font-mono);
 }
@@ -320,6 +327,14 @@ code {
 [dir="rtl"] pre code {
   direction: ltr !important;
   text-align: left !important;
+  unicode-bidi: isolate;
+}
+
+/* BiDi Isolation for inline elements in RTL blocks */
+.tiptap-content .ProseMirror [dir="rtl"] span,
+.tiptap-content .ProseMirror [dir="rtl"] a,
+.tiptap-content .ProseMirror [dir="rtl"] em,
+.tiptap-content .ProseMirror [dir="rtl"] strong {
   unicode-bidi: isolate;
 }
 

@@ -167,7 +167,7 @@ export const Editor: React.FC<EditorProps> = ({
       TableHeader,
       TableCell,
       Markdown.configure({
-        html: false,
+        html: true,
         transformPastedText: true,
         transformCopiedText: true,
       }),

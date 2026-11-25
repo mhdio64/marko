@@ -44,6 +44,7 @@ describe("Editor component", () => {
 
     const textarea = screen.getByTestId("editor-source-textarea") as HTMLTextAreaElement;
     expect(textarea).toBeInTheDocument();
+    expect(textarea).toHaveAttribute("dir", "auto");
     expect(textarea.value).toContain("# Title in Markdown");
     expect(textarea.value).toContain("Paragraph text");
 
@@ -212,6 +213,21 @@ const x = 10;
 
       const pre = container.querySelector("pre");
       expect(pre).toHaveAttribute("dir", "ltr");
+    });
+
+    it("correctly assigns dir='rtl' to paragraphs containing explicit HTML tags", () => {
+      const htmlContent = `<p dir="rtl">فونت فارسی وزیرکد از نوع Monospaced</p>
+<h1 dir="rtl">طریقه استفاده در وب</h1>
+`;
+      const { container } = render(
+        <Editor initialContent={htmlContent} filePath="html-bidi.md" />
+      );
+
+      const p = container.querySelector("p");
+      expect(p).toHaveAttribute("dir", "rtl");
+
+      const h1 = container.querySelector("h1");
+      expect(h1).toHaveAttribute("dir", "rtl");
     });
 
     it("displays separate minimal RTL and LTR direction buttons in toolbar and updates on click", async () => {

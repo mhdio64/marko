@@ -24,6 +24,10 @@ _Avoid_: Auto-align, text flipping
 Explicit assignment of text direction (RTL or LTR) to an active block or selection by the user, superseding Auto-Direction.
 _Avoid_: Force align, hard-coded direction
 
+**BiDi Isolation**:
+Stylistic and algorithmic isolation of embedded text segments (such as Latin brand names, technical terms, inline code, or formulas) within a block of the opposite direction, preventing character reordering and punctuation corruption.
+_Avoid_: Mixed text hack, inline alignment
+
 **Reading Column**:
 Centered content container with constrained maximum width and responsive horizontal padding ensuring comfortable margin spacing and optimal line measure.
 _Avoid_: Text box, content gutter

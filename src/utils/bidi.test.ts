@@ -95,6 +95,27 @@ describe("BiDi Unicode Detection Engine (bidi.ts)", () => {
       expect(detectDirection("\uFEFFHello")).toBe("ltr");
       expect(detectDirection("می\u200Cخواهم")).toBe("rtl");
     });
+
+    it("detects explicit dir='rtl' or dir='ltr' in HTML tags", () => {
+      expect(detectDirection('<p dir="rtl">فونت فارسی</p>')).toBe("rtl");
+      expect(detectDirection("<h1 dir='rtl'>تیتر فارسی</h1>")).toBe("rtl");
+      expect(detectDirection('<div dir="ltr">English container</div>')).toBe("ltr");
+      expect(detectDirection('<span dir="rtl">RTL span</span>')).toBe("rtl");
+    });
+
+    it("strips HTML tags to find genuine directional text content", () => {
+      // Tags like <p>, <h1>, <a> should not falsely trigger LTR on 'p', 'h', 'a'
+      expect(detectDirection('<p>متن فارسی داخل تگ پاراگراف ساده</p>')).toBe("rtl");
+      expect(detectDirection('<h1>تیتر فارسی تگ اچ یک</h1>')).toBe("rtl");
+      expect(
+        detectDirection(
+          '<a href="http://example.com/font">نمایش و دانلود فونت فارسی</a>'
+        )
+      ).toBe("rtl");
+      expect(detectDirection('<b>متن برجسته فارسی</b>')).toBe("rtl");
+      expect(detectDirection('<em>ایتالیک فارسی</em>')).toBe("rtl");
+      expect(detectDirection('<p>English text inside p tag</p>')).toBe("ltr");
+    });
   });
 
   describe("Helper functions", () => {

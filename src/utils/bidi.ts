@@ -79,8 +79,29 @@ export function detectDirection(text: string): Direction {
     return "auto";
   }
 
+  // Check if text has an explicit HTML dir attribute like dir="rtl" or dir="ltr"
+  const explicitDirMatch = text.match(/\bdir=["'](rtl|ltr)["']/i);
+  if (explicitDirMatch) {
+    return explicitDirMatch[1].toLowerCase() as Direction;
+  }
+
+  // Strip HTML tags to prevent tag names like <p>, <h1>, <div>, <a> from triggering false LTR detection
+  const cleanText = text.replace(/<[^>]+>/g, "");
+
+  // If all text was within stripped tags and nothing is left
+  if (!cleanText || cleanText.trim().length === 0) {
+    // If original had characters, evaluate without stripping
+    for (const char of text) {
+      if (isNeutralOrWeakChar(char)) continue;
+      if (isRtlChar(char)) return "rtl";
+      if (isLtrChar(char)) return "ltr";
+      return "ltr";
+    }
+    return "auto";
+  }
+
   // Iterate over Unicode code points to handle multi-byte characters and surrogate pairs correctly
-  for (const char of text) {
+  for (const char of cleanText) {
     if (isNeutralOrWeakChar(char)) {
       continue;
     }
