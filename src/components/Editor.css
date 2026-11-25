@@ -606,4 +606,81 @@ code {
   cursor: col-resize;
 }
 
+/* ==========================================================================
+   Obsidian-Style Unified Live Preview Syntax Delimiters
+   ========================================================================== */
+.obsidian-syntax-delimiter {
+  display: inline;
+  font-family: var(--font-mono, monospace);
+  color: var(--color-fg-muted, #656d76);
+  opacity: 0.65;
+  user-select: none;
+  pointer-events: none;
+  font-size: 0.85em;
+  font-weight: 500;
+  vertical-align: baseline;
+  transition: opacity 0.15s ease;
+}
+
+.obsidian-heading-hash {
+  margin-right: 6px;
+  color: var(--color-accent-fg, #0969da);
+  opacity: 0.8;
+  font-weight: 600;
+}
+
+[dir="rtl"] .obsidian-heading-hash {
+  margin-right: 0;
+  margin-left: 6px;
+}
+
+.obsidian-bold-delimiter,
+.obsidian-italic-delimiter,
+.obsidian-strike-delimiter,
+.obsidian-code-delimiter {
+  font-weight: normal;
+  color: var(--color-fg-muted, #656d76);
+  opacity: 0.6;
+}
+
+.obsidian-link-delimiter {
+  color: var(--color-accent-fg, #0969da);
+  opacity: 0.75;
+}
+
+.obsidian-link-href {
+  font-size: 0.8em;
+  color: var(--color-fg-muted, #656d76);
+  opacity: 0.7;
+}
+
+.obsidian-quote-prefix {
+  color: var(--color-fg-muted, #656d76);
+  margin-right: 4px;
+}
+
+[dir="rtl"] .obsidian-quote-prefix {
+  margin-right: 0;
+  margin-left: 4px;
+}
+
+.obsidian-code-fence-start,
+.obsidian-code-fence-end {
+  display: block;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--color-fg-muted, #656d76);
+  opacity: 0.7;
+  padding: 2px 0;
+}
+
+[data-theme="dark"] .obsidian-syntax-delimiter {
+  color: var(--color-fg-muted, #8b949e);
+}
+
+[data-theme="dark"] .obsidian-heading-hash {
+  color: var(--color-accent-fg, #58a6ff);
+}
+
+
 

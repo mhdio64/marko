@@ -12,6 +12,7 @@ import { Callout } from "../extensions/Callout";
 import { TaskList, TaskItem } from "../extensions/TaskList";
 import { MathInline, MathBlock } from "../extensions/Math";
 import { Frontmatter } from "../extensions/Frontmatter";
+import { ObsidianLivePreview } from "../extensions/ObsidianLivePreview";
 import { detectDirection } from "../utils/bidi";
 import { saveFileAtomic } from "../services/fileService";
 import {
@@ -249,6 +250,7 @@ export const Editor: React.FC<EditorProps> = ({
         defaultDirection: "auto",
       }),
       SmartPaste,
+      ObsidianLivePreview,
     ],
     content: initialContent,
     onUpdate: ({ editor }) => {

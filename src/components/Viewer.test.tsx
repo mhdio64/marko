@@ -107,21 +107,11 @@ describe("Viewer component", () => {
     });
   });
 
-  it("renders Live Editor by default and toggles to raw view when toggle button is clicked", () => {
+  it("renders Unified Live Editor by default without redundant View Raw button", () => {
     render(<Viewer initialContent="# Raw markdown" defaultShowPathBar={true} />);
 
     // Starts in Live Editor by default
     expect(screen.getByTestId("editor-live-preview")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /view raw/i })).toBeInTheDocument();
-
-    // Toggle to raw view
-    fireEvent.click(screen.getByRole("button", { name: /view raw/i }));
-
-    expect(screen.getByText("# Raw markdown")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /live editor/i })).toBeInTheDocument();
-
-    // Toggle back to Live Editor
-    fireEvent.click(screen.getByRole("button", { name: /live editor/i }));
-    expect(screen.getByTestId("editor-live-preview")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /view raw/i })).not.toBeInTheDocument();
   });
 });

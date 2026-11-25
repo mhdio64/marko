@@ -5,8 +5,20 @@ Cross-platform high-performance Markdown viewer and editor with first-class Pers
 ## Language
 
 **Live Preview**:
-In-place visual editing mode where Markdown syntax renders formatted elements directly in the document.
+In-place visual editing mode where Markdown syntax renders formatted elements directly in the document with Obsidian-style syntax folding and expansion.
 _Avoid_: WYSIWYG, Split View
+
+**Syntax Folding**:
+The dynamic concealment of raw Markdown markup symbols (such as asterisks, hashes, brackets, and math delimiters) when the editing cursor is outside an element, presenting a clean, formatted document view.
+_Avoid_: Markdown hiding, auto-collapse
+
+**Syntax Expansion**:
+The inline revelation of underlying Markdown syntax delimiters when the cursor enters an element or block, allowing direct markup editing without switching modes.
+_Avoid_: Markup reveal, raw toggle
+
+**Unified Live Editor**:
+A single-surface document interface combining real-time typography rendering with inline syntax expansion and folding, eliminating separate preview and source views.
+_Avoid_: Hybrid mode, dual editor
 
 **Source Mode**:
 Plain text editing mode displaying raw unrendered Markdown formatting syntax.

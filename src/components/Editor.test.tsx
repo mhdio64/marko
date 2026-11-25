@@ -359,5 +359,105 @@ const x = 10;
       fireEvent.wheel(textarea, { deltaY: 120 });
       expect(container.scrollTop).toBe(120);
     });
+
+    it("dynamically expands Markdown heading syntax when cursor enters and folds when cursor leaves", () => {
+      let editorInstance: any = null;
+      const { container } = render(
+        <Editor
+          initialContent={"# Heading Level 1\n\nParagraph text"}
+          filePath="heading-obsidian.md"
+          onEditorReady={(ed) => {
+            editorInstance = ed;
+          }}
+        />
+      );
+
+      // Move cursor inside heading (pos 2)
+      act(() => {
+        editorInstance.commands.setTextSelection(2);
+      });
+
+      // Heading prefix delimiter '# ' should be visible
+      const hashWidget = container.querySelector(".obsidian-heading-hash");
+      expect(hashWidget).toBeInTheDocument();
+      expect(hashWidget?.textContent).toBe("# ");
+
+      // Move cursor to paragraph text (pos 20)
+      act(() => {
+        editorInstance.commands.setTextSelection(20);
+      });
+
+      // Heading prefix delimiter should fold (disappear)
+      expect(container.querySelector(".obsidian-heading-hash")).not.toBeInTheDocument();
+    });
+
+    it("dynamically expands inline bold markup delimiters when cursor enters and folds when cursor leaves", () => {
+      let editorInstance: any = null;
+      const { container } = render(
+        <Editor
+          initialContent="Normal text and **bold text** here."
+          filePath="bold-obsidian.md"
+          onEditorReady={(ed) => {
+            editorInstance = ed;
+          }}
+        />
+      );
+
+      // Initially cursor is at pos 1 (outside bold)
+      expect(container.querySelector(".obsidian-bold-delimiter")).not.toBeInTheDocument();
+
+      // Find bold node position and set cursor inside bold text
+      act(() => {
+        editorInstance.commands.setTextSelection(20);
+      });
+
+      // Bold delimiters '**' should expand around the bold text
+      const boldDelimiters = container.querySelectorAll(".obsidian-bold-delimiter");
+      expect(boldDelimiters.length).toBeGreaterThanOrEqual(2);
+      expect(boldDelimiters[0].textContent).toBe("**");
+
+      // Move cursor away to end of document
+      act(() => {
+        editorInstance.commands.setTextSelection(33);
+      });
+
+      // Delimiters should fold away
+      expect(container.querySelector(".obsidian-bold-delimiter")).not.toBeInTheDocument();
+    });
+
+    it("dynamically expands link syntax to reveal URL when active and folds when cursor leaves", () => {
+      let editorInstance: any = null;
+      const { container } = render(
+        <Editor
+          initialContent="Check [Marko Website](https://marko.app) for updates."
+          filePath="link-obsidian.md"
+          onEditorReady={(ed) => {
+            editorInstance = ed;
+          }}
+        />
+      );
+
+      // Initially cursor is at pos 1
+      expect(container.querySelector(".obsidian-link-delimiter")).not.toBeInTheDocument();
+
+      // Move cursor inside link text (e.g. pos 12)
+      act(() => {
+        editorInstance.commands.setTextSelection(12);
+      });
+
+      // Link syntax should expand: '[' prefix and '](https://marko.app)' suffix
+      const linkDelimiters = container.querySelectorAll(".obsidian-link-delimiter");
+      expect(linkDelimiters.length).toBeGreaterThanOrEqual(2);
+      expect(linkDelimiters[0].textContent).toBe("[");
+      expect(linkDelimiters[1].textContent).toBe("](https://marko.app)");
+
+      // Move cursor away to end of document
+      act(() => {
+        editorInstance.commands.setTextSelection(2);
+      });
+
+      // Delimiters should fold
+      expect(container.querySelector(".obsidian-link-delimiter")).not.toBeInTheDocument();
+    });
   });
 });

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { readFileContent, openFileDialog } from "../services/fileService";
 import { Editor } from "./Editor";
-import { FolderOpen, Eye, Code } from "lucide-react";
+import { FolderOpen } from "lucide-react";
 import "./Viewer.css";
 
 export interface ViewerProps {
@@ -23,7 +23,6 @@ export const Viewer: React.FC<ViewerProps> = ({
 }) => {
   const [currentPath, setCurrentPath] = useState(filePath || "");
   const [content, setContent] = useState(initialContent);
-  const [isEditing, setIsEditing] = useState(defaultEditing);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // File path input is hidden by default per user request
@@ -113,25 +112,6 @@ export const Viewer: React.FC<ViewerProps> = ({
           >
             {isLoading ? "Opening..." : "Open"}
           </button>
-          {content && (
-            <button
-              type="button"
-              className="viewer-edit-toggle-btn"
-              onClick={() => setIsEditing(!isEditing)}
-            >
-              {isEditing ? (
-                <>
-                  <Code size={13} style={{ marginRight: 4, verticalAlign: "middle" }} />
-                  View Raw
-                </>
-              ) : (
-                <>
-                  <Eye size={13} style={{ marginRight: 4, verticalAlign: "middle" }} />
-                  Live Editor
-                </>
-              )}
-            </button>
-          )}
         </form>
       )}
 
@@ -143,7 +123,7 @@ export const Viewer: React.FC<ViewerProps> = ({
 
       <main className="viewer-content-container" data-testid="viewer-content">
         {content ? (
-          isEditing ? (
+          defaultEditing ? (
             <Editor
               filePath={currentPath}
               initialContent={content}
