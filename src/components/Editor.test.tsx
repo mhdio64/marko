@@ -28,20 +28,22 @@ describe("Editor component", () => {
     );
 
     expect(screen.getByTestId("editor-live-preview")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /source mode/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /source mode/i })).not.toBeInTheDocument();
     expect(screen.getByTestId("save-indicator")).toHaveTextContent(/saved/i);
   });
 
-  it("switches to Source Mode when toggle button is clicked and synchronizes content", async () => {
-    render(
+  it("switches to Source Mode via Ctrl+/ and synchronizes content", async () => {
+    const { container } = render(
       <Editor
         initialContent="# Title in Markdown&#10;&#10;Paragraph text"
         filePath="doc.md"
       />
     );
 
-    const toggleBtn = screen.getByRole("button", { name: /source mode/i });
-    fireEvent.click(toggleBtn);
+    fireEvent.keyDown(container.firstChild as Element, {
+      key: "/",
+      ctrlKey: true,
+    });
 
     const textarea = screen.getByTestId("editor-source-textarea") as HTMLTextAreaElement;
     expect(textarea).toBeInTheDocument();
@@ -54,9 +56,11 @@ describe("Editor component", () => {
       target: { value: "# Updated Title&#10;&#10;New paragraph" },
     });
 
-    // Switch back to Live Preview
-    const liveBtn = screen.getByRole("button", { name: /live preview/i });
-    fireEvent.click(liveBtn);
+    // Switch back to Live Preview via Ctrl+/
+    fireEvent.keyDown(container.firstChild as Element, {
+      key: "/",
+      ctrlKey: true,
+    });
 
     expect(screen.getByTestId("editor-live-preview")).toBeInTheDocument();
     expect(screen.queryByTestId("editor-source-textarea")).not.toBeInTheDocument();
@@ -90,7 +94,7 @@ describe("Editor component", () => {
   it("triggers debounced atomic save when content is modified", async () => {
     vi.mocked(fileService.saveFileAtomic).mockResolvedValue(undefined);
 
-    render(
+    const { container } = render(
       <Editor
         initialContent="# Initial Doc"
         filePath="C:/notes/test.md"
@@ -99,7 +103,7 @@ describe("Editor component", () => {
     );
 
     // Switch to Source Mode to simulate modification easily
-    fireEvent.click(screen.getByRole("button", { name: /source mode/i }));
+    fireEvent.keyDown(container.firstChild as Element, { key: "/", ctrlKey: true });
     const textarea = screen.getByTestId("editor-source-textarea");
 
     fireEvent.change(textarea, {
@@ -130,7 +134,7 @@ describe("Editor component", () => {
       new Error("Disk write error")
     );
 
-    render(
+    const { container } = render(
       <Editor
         initialContent="# Error Test"
         filePath="bad/path.md"
@@ -138,7 +142,7 @@ describe("Editor component", () => {
       />
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /source mode/i }));
+    fireEvent.keyDown(container.firstChild as Element, { key: "/", ctrlKey: true });
     const textarea = screen.getByTestId("editor-source-textarea");
 
     fireEvent.change(textarea, {
@@ -173,12 +177,12 @@ Here is **bold** text and *italic* text.
 \`inline code\`
 `;
 
-    render(
+    const { container } = render(
       <Editor initialContent={complexMarkdown} filePath="roundtrip.md" />
     );
 
     // Toggle to Source Mode
-    fireEvent.click(screen.getByRole("button", { name: /source mode/i }));
+    fireEvent.keyDown(container.firstChild as Element, { key: "/", ctrlKey: true });
     const textarea = screen.getByTestId("editor-source-textarea") as HTMLTextAreaElement;
 
     expect(textarea.value).toContain("# Marko Heading 1");
@@ -341,7 +345,7 @@ const x = 10;
     });
 
     it("forwards mouse wheel scrolling from textarea to source container in Source Mode", () => {
-      render(
+      const { container } = render(
         <Editor
           initialContent="# Long Document\n\nLine 1\nLine 2\nLine 3"
           filePath="scroll-test.md"
@@ -349,16 +353,16 @@ const x = 10;
       );
 
       // Switch to Source Mode
-      fireEvent.click(screen.getByRole("button", { name: /source mode/i }));
+      fireEvent.keyDown(container.firstChild as Element, { key: "/", ctrlKey: true });
       const textarea = screen.getByTestId("editor-source-textarea");
-      const container = screen.getByTestId("editor-source-mode");
+      const sourceContainer = screen.getByTestId("editor-source-mode");
 
       // Initial scrollTop is 0
-      expect(container.scrollTop).toBe(0);
+      expect(sourceContainer.scrollTop).toBe(0);
 
       // Simulate mouse wheel event on textarea
       fireEvent.wheel(textarea, { deltaY: 120 });
-      expect(container.scrollTop).toBe(120);
+      expect(sourceContainer.scrollTop).toBe(120);
     });
 
     it("dynamically expands Markdown heading syntax when cursor enters and folds when cursor leaves", () => {

@@ -16,8 +16,6 @@ import { ObsidianLivePreview } from "../extensions/ObsidianLivePreview";
 import { detectDirection } from "../utils/bidi";
 import { saveFileAtomic } from "../services/fileService";
 import {
-  Eye,
-  Code,
   Bold,
   Italic,
   Heading1,
@@ -391,23 +389,6 @@ export const Editor: React.FC<EditorProps> = ({
     >
       <header className="editor-toolbar">
         <div className="editor-toolbar-actions">
-          <button
-            type="button"
-            className={`editor-toolbar-btn mode-toggle-btn ${mode === "source" ? "is-active" : ""}`}
-            onClick={toggleMode}
-            title={
-              mode === "live"
-                ? "Switch to Source Mode (Ctrl+/)"
-                : "Switch to Live Preview (Ctrl+/)"
-            }
-            aria-label={mode === "live" ? "Switch to Source Mode" : "Switch to Live Preview"}
-            data-testid="mode-toggle-btn"
-          >
-            {mode === "live" ? <Code size={13} /> : <Eye size={13} />}
-          </button>
-
-          <span className="toolbar-divider" />
-
           {mode === "live" && editor && (
             <div className="editor-format-group" role="toolbar" aria-label="Formatting options">
               <button

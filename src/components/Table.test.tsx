@@ -46,11 +46,10 @@ describe("Visual Interactive Tables in Editor", () => {
 | Banana | 20 |
 `;
 
-    render(<Editor initialContent={tableMarkdown} filePath="roundtrip.md" />);
+    const { container } = render(<Editor initialContent={tableMarkdown} filePath="roundtrip.md" />);
 
     // Switch to Source Mode to inspect serialized Markdown
-    const sourceToggle = screen.getByRole("button", { name: /source mode/i });
-    fireEvent.click(sourceToggle);
+    fireEvent.keyDown(container.firstChild as Element, { key: "/", ctrlKey: true });
 
     const textarea = screen.getByTestId("editor-source-textarea") as HTMLTextAreaElement;
     expect(textarea).toBeInTheDocument();
@@ -231,10 +230,10 @@ describe("Visual Interactive Tables in Editor", () => {
 | L2 | C2 | R2 |
 `;
 
-    render(<Editor initialContent={alignedTable} filePath="aligned.md" />);
+    const { container } = render(<Editor initialContent={alignedTable} filePath="aligned.md" />);
 
     // Switch to source mode to inspect serialization
-    fireEvent.click(screen.getByRole("button", { name: /source mode/i }));
+    fireEvent.keyDown(container.firstChild as Element, { key: "/", ctrlKey: true });
     const textarea = screen.getByTestId("editor-source-textarea") as HTMLTextAreaElement;
 
     expect(textarea.value).toMatch(/\|\s*:--+\s*\|\s*:--+:\s*\|\s*--+:\s*\|/);

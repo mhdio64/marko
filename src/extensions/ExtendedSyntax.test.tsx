@@ -48,11 +48,10 @@ describe("Extended Syntax: GitHub Alerts, Task Lists, KaTeX & Frontmatter", () =
     it("serializes callout alerts back to > [!TYPE] markdown syntax cleanly", () => {
       const markdown = `> [!WARNING]\n> Be careful with dangerous operations.\n`;
 
-      render(<Editor initialContent={markdown} filePath="alert-roundtrip.md" />);
+      const { container } = render(<Editor initialContent={markdown} filePath="alert-roundtrip.md" />);
 
       // Switch to Source Mode to verify serialization
-      const sourceToggle = screen.getByRole("button", { name: /source mode/i });
-      fireEvent.click(sourceToggle);
+      fireEvent.keyDown(container.firstChild as Element, { key: "/", ctrlKey: true });
 
       const textarea = screen.getByTestId("editor-source-textarea") as HTMLTextAreaElement;
       expect(textarea).toBeInTheDocument();
@@ -116,8 +115,7 @@ describe("Extended Syntax: GitHub Alerts, Task Lists, KaTeX & Frontmatter", () =
       fireEvent.click(checkbox!);
 
       // Switch to Source Mode to inspect serialized Markdown
-      const sourceToggle = screen.getByRole("button", { name: /source mode/i });
-      fireEvent.click(sourceToggle);
+      fireEvent.keyDown(container.firstChild as Element, { key: "/", ctrlKey: true });
 
       const textarea = screen.getByTestId("editor-source-textarea") as HTMLTextAreaElement;
       expect(textarea.value).toMatch(/-\s*\[x\]\s*Item to complete/);
@@ -171,10 +169,9 @@ describe("Extended Syntax: GitHub Alerts, Task Lists, KaTeX & Frontmatter", () =
     it("serializes inline and block math back to markdown with dollar delimiters", () => {
       const markdown = `Here is $a^2 + b^2 = c^2$ inline.\n\n$$\nf(x) = x^2\n$$\n`;
 
-      render(<Editor initialContent={markdown} filePath="math-serialize.md" />);
+      const { container } = render(<Editor initialContent={markdown} filePath="math-serialize.md" />);
 
-      const sourceToggle = screen.getByRole("button", { name: /source mode/i });
-      fireEvent.click(sourceToggle);
+      fireEvent.keyDown(container.firstChild as Element, { key: "/", ctrlKey: true });
 
       const textarea = screen.getByTestId("editor-source-textarea") as HTMLTextAreaElement;
       expect(textarea.value).toContain("$a^2 + b^2 = c^2$");
@@ -219,10 +216,9 @@ category: Notes
 # Main Content
 `;
 
-      render(<Editor initialContent={markdown} filePath="frontmatter-save.md" />);
+      const { container } = render(<Editor initialContent={markdown} filePath="frontmatter-save.md" />);
 
-      const sourceToggle = screen.getByRole("button", { name: /source mode/i });
-      fireEvent.click(sourceToggle);
+      fireEvent.keyDown(container.firstChild as Element, { key: "/", ctrlKey: true });
 
       const textarea = screen.getByTestId("editor-source-textarea") as HTMLTextAreaElement;
       expect(textarea.value.trim().startsWith("---")).toBe(true);
