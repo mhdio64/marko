@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { readFileContent } from "../services/fileService";
+import { readFileContent, openFileDialog } from "../services/fileService";
 import { Editor } from "./Editor";
 import { FolderOpen, Eye, Code } from "lucide-react";
 import "./Viewer.css";
@@ -72,6 +72,18 @@ export const Viewer: React.FC<ViewerProps> = ({
     loadFile(currentPath);
   };
 
+  const handleOpenFileDialog = async () => {
+    try {
+      const selected = await openFileDialog();
+      if (typeof selected === "string" && selected.trim()) {
+        setCurrentPath(selected);
+        await loadFile(selected);
+      }
+    } catch (err) {
+      console.warn("Failed to open file via dialog:", err);
+    }
+  };
+
   return (
     <div className="marko-viewer">
       {showPathBar && (
@@ -84,6 +96,16 @@ export const Viewer: React.FC<ViewerProps> = ({
             onChange={(e) => setCurrentPath(e.target.value)}
             disabled={isLoading}
           />
+          <button
+            type="button"
+            className="viewer-browse-btn"
+            onClick={handleOpenFileDialog}
+            disabled={isLoading}
+            title="Browse file (open file manager)"
+            aria-label="Browse file"
+          >
+            <FolderOpen size={14} />
+          </button>
           <button
             type="submit"
             className="viewer-open-btn"
@@ -137,18 +159,30 @@ export const Viewer: React.FC<ViewerProps> = ({
           <div className="viewer-empty-state">
             <p className="viewer-empty-title">No document opened</p>
             <p className="viewer-empty-subtitle">
-              Open a markdown file from the sidebar or click below to enter a file path.
+              Open a markdown file from your computer or choose from the sidebar.
             </p>
-            {!showPathBar && (
+            <div className="viewer-empty-actions">
               <button
                 type="button"
-                className="viewer-toggle-path-btn"
-                onClick={() => setShowPathBar(true)}
+                className="viewer-open-btn"
+                onClick={handleOpenFileDialog}
+                data-testid="viewer-open-file-btn"
+                title="Open file via file picker"
               >
-                <FolderOpen size={14} style={{ marginRight: 6, verticalAlign: "middle" }} />
-                Open File Path
+                <FolderOpen size={15} style={{ marginRight: 6, verticalAlign: "middle" }} />
+                Open File
               </button>
-            )}
+              {!showPathBar && (
+                <button
+                  type="button"
+                  className="viewer-toggle-path-btn"
+                  onClick={() => setShowPathBar(true)}
+                  data-testid="viewer-toggle-path-btn"
+                >
+                  Enter Path Manually
+                </button>
+              )}
+            </div>
           </div>
         )}
       </main>

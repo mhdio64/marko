@@ -10,6 +10,8 @@ vi.mock("../services/fileService", () => ({
   saveFileAtomic: vi.fn(),
   listDirectoryFiles: vi.fn(),
   getCliArgs: vi.fn(),
+  openFileDialog: vi.fn(),
+  openFolderDialog: vi.fn(),
 }));
 
 describe("Sidebar component", () => {
@@ -142,6 +144,47 @@ describe("Sidebar component", () => {
 
     await waitFor(() => {
       expect(screen.getByText(/no markdown files found/i)).toBeInTheDocument();
+    });
+  });
+
+  it("browses folder via native folder dialog and scans directory automatically", async () => {
+    vi.mocked(fileService.openFolderDialog).mockResolvedValueOnce("/chosen/folder");
+    vi.mocked(fileService.listDirectoryFiles).mockResolvedValueOnce([
+      "/chosen/folder/readme.md",
+    ]);
+
+    render(
+      <TestWrapper>
+        <Sidebar isOpen={true} />
+      </TestWrapper>
+    );
+
+    const browseBtn = screen.getByTestId("sidebar-browse-folder-btn");
+    fireEvent.click(browseBtn);
+
+    await waitFor(() => {
+      expect(fileService.openFolderDialog).toHaveBeenCalled();
+      expect(fileService.listDirectoryFiles).toHaveBeenCalledWith("/chosen/folder");
+      expect(screen.getByText("readme.md")).toBeInTheDocument();
+    });
+  });
+
+  it("opens file from file manager when clicking Open in sidebar header", async () => {
+    vi.mocked(fileService.openFileDialog).mockResolvedValueOnce("/chosen/file.md");
+    vi.mocked(fileService.readFileContent).mockResolvedValueOnce("# Chosen File Content");
+
+    render(
+      <TestWrapper>
+        <Sidebar isOpen={true} />
+      </TestWrapper>
+    );
+
+    const openBtn = screen.getByTestId("sidebar-open-file-btn");
+    fireEvent.click(openBtn);
+
+    await waitFor(() => {
+      expect(fileService.openFileDialog).toHaveBeenCalled();
+      expect(fileService.readFileContent).toHaveBeenCalledWith("/chosen/file.md");
     });
   });
 });

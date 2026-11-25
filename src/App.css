@@ -106,6 +106,28 @@ body, html, #root {
   background-color: var(--color-canvas-inset, #eaeef2);
 }
 
+.marko-header-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-fg-default);
+  background-color: var(--color-canvas-default, #ffffff);
+  border: 1px solid var(--color-border-default, #d0d7de);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  user-select: none;
+}
+
+.marko-header-open-btn:hover {
+  background-color: var(--color-canvas-inset, #eaeef2);
+  border-color: var(--color-border-muted, #afb8c1);
+}
+
 .marko-workspace {
   flex: 1;
   display: flex;

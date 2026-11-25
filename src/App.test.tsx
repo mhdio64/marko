@@ -2,9 +2,14 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import App from "./App";
 import * as tauriCore from "@tauri-apps/api/core";
+import * as tauriDialog from "@tauri-apps/plugin-dialog";
 
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: vi.fn(),
+}));
+
+vi.mock("@tauri-apps/plugin-dialog", () => ({
+  open: vi.fn(),
 }));
 
 describe("App Desktop Shell", () => {
@@ -97,6 +102,45 @@ describe("App Desktop Shell", () => {
 
     await waitFor(() => {
       expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("startup.md");
+    });
+  });
+
+  it("opens native file dialog and creates tab when header Open File button is clicked", async () => {
+    vi.mocked(tauriDialog.open).mockResolvedValueOnce("C:/notes/picked-header.md");
+    vi.mocked(tauriCore.invoke).mockImplementation((cmd) => {
+      if (cmd === "read_file_content") {
+        return Promise.resolve("# Header picked content");
+      }
+      return Promise.resolve(undefined);
+    });
+
+    render(<App />);
+
+    const openBtn = screen.getByTestId("header-open-file-btn");
+    fireEvent.click(openBtn);
+
+    await waitFor(() => {
+      expect(tauriDialog.open).toHaveBeenCalled();
+      expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("picked-header.md");
+    });
+  });
+
+  it("opens native file dialog when Ctrl+O shortcut is pressed", async () => {
+    vi.mocked(tauriDialog.open).mockResolvedValueOnce("C:/notes/shortcut.md");
+    vi.mocked(tauriCore.invoke).mockImplementation((cmd) => {
+      if (cmd === "read_file_content") {
+        return Promise.resolve("# Shortcut opened file");
+      }
+      return Promise.resolve(undefined);
+    });
+
+    render(<App />);
+
+    fireEvent.keyDown(window, { key: "o", ctrlKey: true });
+
+    await waitFor(() => {
+      expect(tauriDialog.open).toHaveBeenCalled();
+      expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("shortcut.md");
     });
   });
 });

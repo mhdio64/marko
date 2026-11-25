@@ -156,7 +156,11 @@ mod tests {
         // Overwrite
         let updated_content = "# Updated Marko\nمحتوای به‌روزشده";
         let res2 = save_file_atomic(file_path.clone(), updated_content.to_string()).await;
-        assert!(res2.is_ok(), "Expected Ok for overwrite save, got: {:?}", res2);
+        assert!(
+            res2.is_ok(),
+            "Expected Ok for overwrite save, got: {:?}",
+            res2
+        );
         let read_back2 = std::fs::read_to_string(&file_path).expect("file should exist");
         assert_eq!(read_back2, updated_content);
 
@@ -187,7 +191,12 @@ mod tests {
         assert!(result.is_ok(), "Expected Ok, got {:?}", result);
 
         let files = result.unwrap();
-        assert_eq!(files.len(), 3, "Expected 3 markdown files, got: {:?}", files);
+        assert_eq!(
+            files.len(),
+            3,
+            "Expected 3 markdown files, got: {:?}",
+            files
+        );
 
         let file1_str = file1.to_string_lossy().to_string();
         let file2_str = file2.to_string_lossy().to_string();
@@ -221,7 +230,8 @@ mod tests {
 
     #[tokio::test]
     async fn test_list_directory_files_empty_dir() {
-        let temp_empty = std::env::temp_dir().join(format!("marko_empty_dir_{}", std::process::id()));
+        let temp_empty =
+            std::env::temp_dir().join(format!("marko_empty_dir_{}", std::process::id()));
         std::fs::create_dir_all(&temp_empty).unwrap();
 
         let result = list_directory_files(temp_empty.to_string_lossy().to_string()).await;
@@ -241,7 +251,10 @@ mod tests {
     async fn test_save_file_atomic_invalid_directory() {
         let invalid_path = "non_existent_dir_99999/sub/file.md".to_string();
         let res = save_file_atomic(invalid_path, "content".to_string()).await;
-        assert!(res.is_err(), "Expected Err for non-existent parent directory");
+        assert!(
+            res.is_err(),
+            "Expected Err for non-existent parent directory"
+        );
         let err_msg = res.unwrap_err();
         assert!(
             err_msg.contains("Failed to save file"),
@@ -257,7 +270,8 @@ mod tests {
             let mut temp_path = std::env::temp_dir();
             temp_path.push(format!("marko_test_{}_{}", std::process::id(), name));
             let mut file = std::fs::File::create(&temp_path).expect("failed to create temp file");
-            file.write_all(content.as_bytes()).expect("failed to write temp file content");
+            file.write_all(content.as_bytes())
+                .expect("failed to write temp file content");
             temp_path.to_string_lossy().to_string()
         }
     }

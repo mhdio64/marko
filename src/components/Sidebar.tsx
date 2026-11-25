@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { useTabs } from "../context/TabContext";
-import { listDirectoryFiles } from "../services/fileService";
-import { X, Clock, Folder, FileText, Trash2, FolderSearch } from "lucide-react";
+import { listDirectoryFiles, openFileDialog, openFolderDialog } from "../services/fileService";
+import { X, Clock, Folder, FileText, Trash2, FolderSearch, FolderOpen } from "lucide-react";
 import "./Sidebar.css";
 
 export interface SidebarProps {
@@ -28,16 +28,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [scanError, setScanError] = useState<string | null>(null);
   const [hasScanned, setHasScanned] = useState(false);
 
-  const handleScanFolder = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!folderPath.trim()) return;
-
+  const scanDirectory = useCallback(async (path: string) => {
+    if (!path.trim()) return;
     setIsScanning(true);
     setScanError(null);
     setHasScanned(false);
 
     try {
-      const files = await listDirectoryFiles(folderPath.trim());
+      const files = await listDirectoryFiles(path.trim());
       setFolderFiles(files);
       setHasScanned(true);
     } catch (err: unknown) {
@@ -49,6 +47,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
     } finally {
       setIsScanning(false);
     }
+  }, []);
+
+  const handleScanFolder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await scanDirectory(folderPath);
+  };
+
+  const handleBrowseFolder = async () => {
+    try {
+      const selected = await openFolderDialog();
+      if (selected) {
+        setFolderPath(selected);
+        await scanDirectory(selected);
+      }
+    } catch (err) {
+      console.warn("Failed to browse folder:", err);
+    }
+  };
+
+  const handleOpenFile = async () => {
+    try {
+      const selected = await openFileDialog();
+      if (typeof selected === "string" && selected.trim()) {
+        await openTab(selected);
+      }
+    } catch (err) {
+      console.warn("Failed to open file:", err);
+    }
   };
 
   return (
@@ -58,16 +84,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
     >
       <div className="sidebar-header">
         <span className="sidebar-title">Explorer</span>
-        {onClose && (
+        <div className="sidebar-header-actions">
           <button
             type="button"
-            className="sidebar-close-btn"
-            aria-label="Close sidebar"
-            onClick={onClose}
+            className="sidebar-open-file-btn"
+            aria-label="Open file"
+            onClick={handleOpenFile}
+            title="Open file (choose from file manager)"
+            data-testid="sidebar-open-file-btn"
           >
-            <X size={15} />
+            <FolderOpen size={13} style={{ marginRight: 4, verticalAlign: "middle" }} />
+            Open
           </button>
-        )}
+          {onClose && (
+            <button
+              type="button"
+              className="sidebar-close-btn"
+              aria-label="Close sidebar"
+              onClick={onClose}
+            >
+              <X size={15} />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="sidebar-content">
@@ -121,15 +160,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </h3>
           </div>
           <form className="sidebar-folder-form" onSubmit={handleScanFolder}>
-            <input
-              type="text"
-              className="sidebar-folder-input"
-              placeholder="Folder path..."
-              aria-label="Folder path"
-              value={folderPath}
-              onChange={(e) => setFolderPath(e.target.value)}
-              disabled={isScanning}
-            />
+            <div className="sidebar-folder-input-row">
+              <input
+                type="text"
+                className="sidebar-folder-input"
+                placeholder="Folder path..."
+                aria-label="Folder path"
+                value={folderPath}
+                onChange={(e) => setFolderPath(e.target.value)}
+                disabled={isScanning}
+              />
+              <button
+                type="button"
+                className="sidebar-browse-btn"
+                onClick={handleBrowseFolder}
+                disabled={isScanning}
+                title="Browse workspace folder"
+                aria-label="Browse folder"
+                data-testid="sidebar-browse-folder-btn"
+              >
+                <FolderOpen size={13} />
+              </button>
+            </div>
             <button
               type="submit"
               className="sidebar-folder-btn"

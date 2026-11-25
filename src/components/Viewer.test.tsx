@@ -2,9 +2,14 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { Viewer } from "./Viewer";
 import * as tauriCore from "@tauri-apps/api/core";
+import * as tauriDialog from "@tauri-apps/plugin-dialog";
 
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: vi.fn(),
+}));
+
+vi.mock("@tauri-apps/plugin-dialog", () => ({
+  open: vi.fn(),
 }));
 
 describe("Viewer component", () => {
@@ -12,11 +17,31 @@ describe("Viewer component", () => {
     vi.clearAllMocks();
   });
 
-  it("does not show file path input bar by default per user requirement", () => {
+  it("does not show file path input bar by default per user requirement and provides Open File button", () => {
     render(<Viewer />);
     expect(screen.queryByPlaceholderText(/enter file path/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /open file path/i })).toBeInTheDocument();
+    expect(screen.getByTestId("viewer-open-file-btn")).toHaveTextContent(/open file/i);
+    expect(screen.getByTestId("viewer-toggle-path-btn")).toHaveTextContent(/enter path manually/i);
     expect(screen.getByTestId("viewer-content")).toHaveTextContent(/no document opened/i);
+  });
+
+  it("opens native file dialog and loads selected file when Open File is clicked", async () => {
+    const mockContent = "# Document from Native File Picker";
+    vi.mocked(tauriDialog.open).mockResolvedValueOnce("/path/to/picked.md");
+    vi.mocked(tauriCore.invoke).mockResolvedValueOnce(mockContent);
+
+    render(<Viewer />);
+
+    const openFileBtn = screen.getByTestId("viewer-open-file-btn");
+    fireEvent.click(openFileBtn);
+
+    await waitFor(() => {
+      expect(tauriDialog.open).toHaveBeenCalled();
+      expect(tauriCore.invoke).toHaveBeenCalledWith("read_file_content", {
+        path: "/path/to/picked.md",
+      });
+      expect(screen.getByTestId("viewer-content").textContent).toContain(mockContent);
+    });
   });
 
   it("renders with file path input when defaultShowPathBar is enabled", () => {

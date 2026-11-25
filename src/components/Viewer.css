@@ -74,8 +74,37 @@
   border-color: var(--color-border-default, #d0d7de);
 }
 
-.viewer-toggle-path-btn {
+.viewer-empty-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-top: 14px;
+}
+
+.viewer-browse-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  font-size: 13px;
+  color: var(--color-fg-default, #1f2328);
+  background-color: var(--color-canvas-subtle, #f6f8fa);
+  border: 1px solid var(--color-border-default, #d0d7de);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.viewer-browse-btn:hover:not(:disabled) {
+  background-color: var(--color-canvas-inset, #eaeef2);
+}
+
+.viewer-browse-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.viewer-toggle-path-btn {
   padding: 6px 14px;
   font-size: 13px;
   font-weight: 500;
