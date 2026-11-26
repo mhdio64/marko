@@ -1,3 +1,5 @@
+use tauri::Manager;
+
 pub mod commands;
 
 pub use commands::{get_cli_args, list_directory_files, read_file_content, save_file_atomic};
@@ -18,6 +20,14 @@ pub fn run() {
     }
 
     tauri::Builder::default()
+        .setup(|app| {
+            if let Some(icon) = app.default_window_icon() {
+                for (_, window) in app.webview_windows() {
+                    let _ = window.set_icon(icon.clone());
+                }
+            }
+            Ok(())
+        })
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
