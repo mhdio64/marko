@@ -284,7 +284,11 @@ export const Editor: React.FC<EditorProps> = ({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "/") {
+      if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) {
+        e.preventDefault();
+        e.stopPropagation();
+        onSave?.(latestContentRef.current);
+      } else if ((e.ctrlKey || e.metaKey) && e.key === "/") {
         e.preventDefault();
         e.stopPropagation();
         toggleMode();
@@ -323,7 +327,7 @@ export const Editor: React.FC<EditorProps> = ({
         }
       }
     },
-    [toggleMode, mode, editor, updateActiveDirection]
+    [toggleMode, mode, editor, updateActiveDirection, onSave]
   );
 
   const handleSourceChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {

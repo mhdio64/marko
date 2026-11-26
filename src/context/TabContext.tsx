@@ -30,7 +30,7 @@ export interface TabContextType {
   recentFiles: string[];
   openTab: (filePath?: string, initialContent?: string) => Promise<string>;
   createUntitledTab: (initialContent?: string) => string;
-  closeTab: (tabId: string, force?: boolean) => Promise<boolean> | boolean;
+  closeTab: (tabId: string, force?: boolean) => boolean;
   switchTab: (tabId: string) => void;
   updateTabContent: (tabId: string, content: string) => void;
   saveTab: (tabId: string) => Promise<void>;
