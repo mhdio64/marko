@@ -20,6 +20,10 @@ _Avoid_: Markup reveal, raw toggle
 A single-surface document interface combining real-time typography rendering with inline syntax expansion and folding, eliminating separate preview and source views.
 _Avoid_: Hybrid mode, dual editor
 
+**Document Workspace**:
+The unified session coordinator managing open document tabs, dirty state tracking, debounced atomic persistence, and file association lifecycles behind a single host seam.
+_Avoid_: Tab manager, file controller
+
 **Source Mode**:
 Plain text editing mode displaying raw unrendered Markdown formatting syntax.
 _Avoid_: Raw mode, Code view
