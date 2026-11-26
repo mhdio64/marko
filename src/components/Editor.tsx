@@ -483,31 +483,31 @@ export const Editor: React.FC<EditorProps> = ({
                 className="format-btn table-action-btn"
                 data-testid="table-add-row-before"
                 onClick={() => editor.chain().focus().addRowBefore().run()}
-                title="Add Row Before"
+                title="Add Row Above (افزودن سطر بالا)"
                 aria-label="Add Row Before"
               >
-                + Row Above
+                + Row ↑
               </button>
               <button
                 type="button"
                 className="format-btn table-action-btn"
                 data-testid="table-add-row-after"
                 onClick={() => editor.chain().focus().addRowAfter().run()}
-                title="Add Row After"
+                title="Add Row Below (افزودن سطر پایین)"
                 aria-label="Add Row After"
               >
-                + Row Below
+                + Row ↓
               </button>
               <button
                 type="button"
                 className="format-btn table-action-btn table-delete-btn"
                 data-testid="table-delete-row"
                 onClick={() => editor.chain().focus().deleteRow().run()}
-                title="Delete Row"
+                title="Delete Row (حذف سطر)"
                 aria-label="Delete Row"
               >
-                <Trash2 size={12} style={{ marginRight: 3, verticalAlign: "middle" }} />
-                Del Row
+                <Trash2 size={11} style={{ marginRight: 3, verticalAlign: "middle" }} />
+                Row
               </button>
               <span className="toolbar-separator" />
               <button
@@ -515,31 +515,31 @@ export const Editor: React.FC<EditorProps> = ({
                 className="format-btn table-action-btn"
                 data-testid="table-add-col-before"
                 onClick={() => editor.chain().focus().addColumnBefore().run()}
-                title="Add Column Before"
+                title="Add Column Before (افزودن ستون قبل)"
                 aria-label="Add Column Before"
               >
-                + Col Left
+                + Col ←
               </button>
               <button
                 type="button"
                 className="format-btn table-action-btn"
                 data-testid="table-add-col-after"
                 onClick={() => editor.chain().focus().addColumnAfter().run()}
-                title="Add Column After"
+                title="Add Column After (افزودن ستون بعد)"
                 aria-label="Add Column After"
               >
-                + Col Right
+                + Col →
               </button>
               <button
                 type="button"
                 className="format-btn table-action-btn table-delete-btn"
                 data-testid="table-delete-col"
                 onClick={() => editor.chain().focus().deleteColumn().run()}
-                title="Delete Column"
+                title="Delete Column (حذف ستون)"
                 aria-label="Delete Column"
               >
-                <Trash2 size={12} style={{ marginRight: 3, verticalAlign: "middle" }} />
-                Del Col
+                <Trash2 size={11} style={{ marginRight: 3, verticalAlign: "middle" }} />
+                Col
               </button>
               <span className="toolbar-separator" />
               <button
@@ -547,11 +547,11 @@ export const Editor: React.FC<EditorProps> = ({
                 className="format-btn table-action-btn table-danger-btn"
                 data-testid="table-delete-table"
                 onClick={() => editor.chain().focus().deleteTable().run()}
-                title="Delete Table"
+                title="Delete Table (حذف جدول)"
                 aria-label="Delete Table"
               >
-                <Trash2 size={12} style={{ marginRight: 3, verticalAlign: "middle" }} />
-                Del Table
+                <Trash2 size={11} style={{ marginRight: 3, verticalAlign: "middle" }} />
+                Table
               </button>
             </div>
           )}

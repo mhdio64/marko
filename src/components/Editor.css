@@ -139,9 +139,6 @@
   font-family: var(--font-sans);
   flex-shrink: 0;
 }
-  font-size: 11px;
-  font-family: var(--font-sans);
-}
 
 .save-indicator {
   display: inline-flex;
@@ -524,18 +521,36 @@ code {
    ========================================================================== */
 
 .editor-table-toolbar {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   background-color: var(--color-canvas-subtle, #f6f8fa);
-  padding: 2px 6px;
+  padding: 2px 4px;
   border: 1px solid var(--color-border-default, #d0d7de);
-  border-radius: 6px;
+  border-radius: 9999px;
+  margin: 0 2px;
+  flex-shrink: 0;
 }
 
-.table-action-btn {
+[data-theme="dark"] .editor-table-toolbar {
+  background-color: var(--color-canvas-inset, rgba(255, 255, 255, 0.05));
+  border-color: var(--color-border-default, #30363d);
+}
+
+.table-action-btn,
+.format-btn.table-action-btn {
+  width: auto;
+  min-width: unset;
+  height: 24px;
+  padding: 0 7px;
   font-size: 11px;
-  padding: 3px 6px;
+  font-weight: 500;
+  white-space: nowrap;
+  line-height: 24px;
+  border-radius: 4px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
 }
 
 .table-delete-btn {
