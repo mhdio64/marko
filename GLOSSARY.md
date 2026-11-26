@@ -60,6 +60,10 @@ _Avoid_: Text box, content gutter
 Single consolidated window header combining application branding, document tab workspace, and global action controls within one horizontal bar.
 _Avoid_: Titlebar stack, top chrome
 
+**Floating Island Toolbar**:
+A horizontally centered, capsule-shaped floating formatting toolbar positioned above the reading column with subtle elevation and frosted-glass backdrop, combining editing tools with atomic save status.
+_Avoid_: Fixed toolbar, top bar, formatting ribbon
+
 **Smart Paste**:
 Pipeline that converts structured HTML/rich-text clipboard data into clean GitHub-Flavored Markdown while preserving tables, code blocks, and language tags.
 _Avoid_: Rich paste, format preservation

@@ -558,6 +558,7 @@ export const Editor: React.FC<EditorProps> = ({
         </div>
 
         <div className="editor-status-bar">
+          {effectiveSaveStatus !== "idle" && <span className="toolbar-divider" />}
           <span
             data-testid="save-indicator"
             role="status"
