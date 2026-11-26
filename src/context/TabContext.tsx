@@ -30,10 +30,10 @@ export interface TabContextType {
   recentFiles: string[];
   openTab: (filePath?: string, initialContent?: string) => Promise<string>;
   createUntitledTab: (initialContent?: string) => string;
-  closeTab: (tabId: string, force?: boolean) => boolean;
+  closeTab: (tabId: string, force?: boolean) => Promise<boolean>;
   switchTab: (tabId: string) => void;
   updateTabContent: (tabId: string, content: string) => void;
-  saveTab: (tabId: string) => Promise<void>;
+  saveTab: (tabId: string) => Promise<boolean>;
   flushTabSave: (tabId: string) => Promise<void>;
   clearRecentFiles: () => void;
 }
@@ -123,7 +123,12 @@ export const TabProvider: React.FC<TabProviderProps> = ({
   }, [effectiveHost]);
 
   const performSaveAtomic = useCallback(
-    async (tabId: string, contentToSave: string, filePath: string) => {
+    async (
+      tabId: string,
+      contentToSave: string,
+      filePath: string,
+      title?: string
+    ): Promise<boolean> => {
       setTabs((prev) =>
         prev.map((t) =>
           t.id === tabId ? { ...t, saveStatus: "saving", saveError: null } : t
@@ -136,6 +141,8 @@ export const TabProvider: React.FC<TabProviderProps> = ({
             t.id === tabId
               ? {
                   ...t,
+                  filePath,
+                  title: title ?? t.title,
                   isDirty: false,
                   lastSavedContent: contentToSave,
                   saveStatus: "saved",
@@ -144,6 +151,7 @@ export const TabProvider: React.FC<TabProviderProps> = ({
               : t
           )
         );
+        return true;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         setTabs((prev) =>
@@ -151,6 +159,7 @@ export const TabProvider: React.FC<TabProviderProps> = ({
             t.id === tabId ? { ...t, saveStatus: "error", saveError: msg } : t
           )
         );
+        return false;
       }
     },
     [effectiveHost]
@@ -293,37 +302,58 @@ export const TabProvider: React.FC<TabProviderProps> = ({
   );
 
   const saveTab = useCallback(
-    async (tabId: string) => {
+    async (tabId: string): Promise<boolean> => {
       clearTimerForTab(tabId);
       const target = latestTabsRef.current.find((t) => t.id === tabId);
-      if (!target || !target.filePath) return;
-      await performSaveAtomic(tabId, target.content, target.filePath);
+      if (!target) return false;
+
+      let targetPath = target.filePath;
+      let newTitle: string | undefined = undefined;
+
+      if (!targetPath) {
+        const selected = await effectiveHost.saveFileDialog(target.title);
+        if (!selected || !selected.trim()) {
+          return false;
+        }
+        targetPath = selected.trim();
+        newTitle = getBasename(targetPath);
+      }
+
+      const success = await performSaveAtomic(
+        tabId,
+        target.content,
+        targetPath,
+        newTitle
+      );
+      if (success) {
+        addToRecentFiles(targetPath);
+        return true;
+      }
+      return false;
     },
-    [clearTimerForTab, performSaveAtomic]
+    [clearTimerForTab, effectiveHost, performSaveAtomic, addToRecentFiles]
   );
 
   const closeTab = useCallback(
-    (tabId: string, force = false): boolean => {
+    async (tabId: string, force = false): Promise<boolean> => {
       const tabToClose = latestTabsRef.current.find((t) => t.id === tabId);
       if (!tabToClose) return false;
 
-      clearTimerForTab(tabId);
-
-      if (tabToClose.filePath) {
-        // Auto-flush pending save immediately on close if path exists
-        if (tabToClose.isDirty) {
-          performSaveAtomic(tabToClose.id, tabToClose.content, tabToClose.filePath);
-        }
-      } else if (tabToClose.isDirty && !force) {
-        // Prompt only for unsaved untitled documents
-        const confirmed =
-          typeof window !== "undefined" && typeof window.confirm === "function"
-            ? window.confirm(`Save changes to "${tabToClose.title}" before closing?`)
-            : true;
-        if (!confirmed) {
+      if (tabToClose.isDirty && !force) {
+        const choice = await effectiveHost.promptSaveBeforeClose(tabToClose.title);
+        if (choice === "cancel") {
           return false;
         }
+        if (choice === "save") {
+          const saved = await saveTab(tabId);
+          if (!saved) {
+            return false;
+          }
+        }
+        // if choice === "dont-save", we proceed to close without saving
       }
+
+      clearTimerForTab(tabId);
 
       const remaining = latestTabsRef.current.filter((t) => t.id !== tabId);
 
@@ -342,7 +372,7 @@ export const TabProvider: React.FC<TabProviderProps> = ({
 
       return true;
     },
-    [clearTimerForTab, performSaveAtomic, untitledCounter, activeTabId]
+    [clearTimerForTab, effectiveHost, saveTab, activeTabId]
   );
 
   const activeTab = useMemo(() => {

@@ -6,13 +6,13 @@ import { Editor } from "./components/Editor";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { ExportMenu } from "./components/ExportMenu";
 import { getCliArgs, openFileDialog } from "./services/fileService";
-import { PanelLeft, FileText, FolderOpen } from "lucide-react";
+import { PanelLeft, FolderOpen } from "lucide-react";
 import "./App.css";
 
 function AppContent() {
   // Sidebar is hidden by default per user request
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const { activeTab, updateTabContent, openTab } = useTabs();
+  const { activeTab, updateTabContent, openTab, saveTab } = useTabs();
 
   const handleOpenFile = useCallback(async () => {
     try {
@@ -25,17 +25,22 @@ function AppContent() {
     }
   }, [openTab]);
 
-  // Global Ctrl+O / Cmd+O shortcut to open file manager
+  // Global Ctrl+O / Cmd+O to open file, Ctrl+S / Cmd+S to save active document
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "o") {
         e.preventDefault();
         handleOpenFile();
+      } else if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) {
+        e.preventDefault();
+        if (activeTab) {
+          saveTab(activeTab.id);
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleOpenFile]);
+  }, [handleOpenFile, activeTab, saveTab]);
 
   // Handle OS file association and CLI arguments on startup
   useEffect(() => {
@@ -68,7 +73,7 @@ function AppContent() {
           </button>
           <div className="marko-brand" title="Marko Markdown Editor">
             <span className="marko-logo-symbol">
-              <FileText size={13} />
+              <img src="/app-icon.png" alt="Marko" className="marko-logo-img" />
             </span>
             <span className="marko-title">Marko</span>
           </div>
@@ -111,6 +116,9 @@ function AppContent() {
                 saveError={activeTab.saveError}
                 onContentChange={(newContent) => {
                   updateTabContent(activeTab.id, newContent);
+                }}
+                onSave={() => {
+                  saveTab(activeTab.id);
                 }}
               />
             ) : (

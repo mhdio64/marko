@@ -42,12 +42,25 @@ describe("WorkspaceHost Port & InMemoryWorkspaceHost Adapter", () => {
     expect(await host.openFileDialog()).toBeNull();
   });
 
-  it("handles discard confirmation prompt with configurable default", async () => {
+  it("allows setting mock save file dialog responses", async () => {
     const host = new InMemoryWorkspaceHost();
-    // Default confirmation is true in tests
-    expect(await host.confirmDiscard("Untitled 1")).toBe(true);
+    expect(await host.saveFileDialog()).toBeNull();
 
-    host.confirmDiscardResponse = false;
-    expect(await host.confirmDiscard("Untitled 1")).toBe(false);
+    host.nextSaveDialogResult = "/saved/path/new-doc.md";
+    expect(await host.saveFileDialog("Untitled 1")).toBe("/saved/path/new-doc.md");
+    // Resets after single pick
+    expect(await host.saveFileDialog()).toBeNull();
+  });
+
+  it("handles promptSaveBeforeClose with configurable responses", async () => {
+    const host = new InMemoryWorkspaceHost();
+    // Default response is "save"
+    expect(await host.promptSaveBeforeClose("Untitled 1")).toBe("save");
+
+    host.nextPromptResult = "dont-save";
+    expect(await host.promptSaveBeforeClose("Untitled 1")).toBe("dont-save");
+
+    host.nextPromptResult = "cancel";
+    expect(await host.promptSaveBeforeClose("Untitled 1")).toBe("cancel");
   });
 });

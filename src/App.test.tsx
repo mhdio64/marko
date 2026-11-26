@@ -10,6 +10,8 @@ vi.mock("@tauri-apps/api/core", () => ({
 
 vi.mock("@tauri-apps/plugin-dialog", () => ({
   open: vi.fn(),
+  save: vi.fn(),
+  message: vi.fn(),
 }));
 
 describe("App Desktop Shell", () => {
@@ -159,5 +161,24 @@ describe("App Desktop Shell", () => {
     // The center empty state with the Open File button should be displayed
     expect(screen.getByText("No document opened")).toBeInTheDocument();
     expect(screen.getByTestId("no-tab-open-file-btn")).toBeInTheDocument();
+  });
+
+  it("triggers saveFileDialog and saves file when Ctrl+S is pressed on active untitled tab", async () => {
+    vi.mocked(tauriDialog.save).mockResolvedValueOnce("C:/notes/saved-via-ctrl-s.md");
+    vi.mocked(tauriCore.invoke).mockImplementation((cmd) => {
+      if (cmd === "save_file_atomic") {
+        return Promise.resolve(undefined);
+      }
+      return Promise.resolve(undefined);
+    });
+
+    render(<App />);
+
+    fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+
+    await waitFor(() => {
+      expect(tauriDialog.save).toHaveBeenCalled();
+      expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("saved-via-ctrl-s.md");
+    });
   });
 });

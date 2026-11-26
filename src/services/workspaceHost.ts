@@ -2,13 +2,16 @@ import {
   readFileContent,
   saveFileAtomic,
   openFileDialog as tauriOpenFileDialog,
+  saveFileDialog as tauriSaveFileDialog,
 } from "./fileService";
+import { message as tauriMessage } from "@tauri-apps/plugin-dialog";
 
 export interface WorkspaceHost {
   readFile(path: string): Promise<string>;
   saveFileAtomic(path: string, content: string): Promise<void>;
   openFileDialog(): Promise<string | null>;
-  confirmDiscard(title: string): Promise<boolean>;
+  saveFileDialog(defaultTitle?: string): Promise<string | null>;
+  promptSaveBeforeClose(title: string): Promise<"save" | "dont-save" | "cancel">;
   getRecentFiles(): string[];
   saveRecentFiles(files: string[]): void;
 }
@@ -23,7 +26,9 @@ export class InMemoryWorkspaceHost implements WorkspaceHost {
   public files: Map<string, string>;
   public recentFiles: string[] = [];
   public nextFileDialogResult: string | null = null;
-  public confirmDiscardResponse: boolean = true;
+  public nextSaveDialogResult: string | null = null;
+  public nextPromptResult: "save" | "dont-save" | "cancel" = "save";
+  public saveFileAtomicErrors: Map<string, string> = new Map();
 
   constructor(initialFiles: Record<string, string> = {}) {
     this.files = new Map(Object.entries(initialFiles));
@@ -37,6 +42,9 @@ export class InMemoryWorkspaceHost implements WorkspaceHost {
   }
 
   async saveFileAtomic(path: string, content: string): Promise<void> {
+    if (this.saveFileAtomicErrors.has(path)) {
+      throw new Error(this.saveFileAtomicErrors.get(path)!);
+    }
     this.files.set(path, content);
   }
 
@@ -46,8 +54,14 @@ export class InMemoryWorkspaceHost implements WorkspaceHost {
     return res;
   }
 
-  async confirmDiscard(_title: string): Promise<boolean> {
-    return this.confirmDiscardResponse;
+  async saveFileDialog(_defaultTitle?: string): Promise<string | null> {
+    const res = this.nextSaveDialogResult;
+    this.nextSaveDialogResult = null;
+    return res;
+  }
+
+  async promptSaveBeforeClose(_title: string): Promise<"save" | "dont-save" | "cancel"> {
+    return this.nextPromptResult;
   }
 
   getRecentFiles(): string[] {
@@ -79,11 +93,35 @@ export class TauriWorkspaceHost implements WorkspaceHost {
     return selected;
   }
 
-  async confirmDiscard(title: string): Promise<boolean> {
-    if (typeof window !== "undefined" && typeof window.confirm === "function") {
-      return window.confirm(`Save changes to "${title}" before closing?`);
+  async saveFileDialog(defaultTitle?: string): Promise<string | null> {
+    const defaultPath = defaultTitle
+      ? defaultTitle.endsWith(".md") || defaultTitle.endsWith(".markdown")
+        ? defaultTitle
+        : `${defaultTitle}.md`
+      : undefined;
+    return tauriSaveFileDialog({ defaultPath });
+  }
+
+  async promptSaveBeforeClose(title: string): Promise<"save" | "dont-save" | "cancel"> {
+    try {
+      const res = await tauriMessage(
+        `Do you want to save the changes you made to "${title}"?`,
+        {
+          title: "Marko",
+          kind: "warning",
+          buttons: {
+            yes: "Save",
+            no: "Don't Save",
+            cancel: "Cancel",
+          },
+        }
+      );
+      if (res === "Yes") return "save";
+      if (res === "No") return "dont-save";
+      return "cancel";
+    } catch {
+      return "cancel";
     }
-    return true;
   }
 
   getRecentFiles(): string[] {

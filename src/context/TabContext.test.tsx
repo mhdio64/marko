@@ -3,10 +3,12 @@ import { renderHook, act } from "@testing-library/react";
 import React from "react";
 import { TabProvider, useTabs } from "./TabContext";
 import * as fileService from "../services/fileService";
+import { InMemoryWorkspaceHost } from "../services/workspaceHost";
 
 vi.mock("../services/fileService", () => ({
   readFileContent: vi.fn(),
   saveFileAtomic: vi.fn(),
+  saveFileDialog: vi.fn(),
   listDirectoryFiles: vi.fn(),
   getCliArgs: vi.fn(),
 }));
@@ -150,64 +152,257 @@ describe("TabContext", () => {
     expect(result.current.activeTab?.isDirty).toBe(false);
   });
 
-  it("closes clean tab immediately without confirmation prompt", () => {
-    const confirmSpy = vi.spyOn(window, "confirm");
-    const { result } = renderHook(() => useTabs(), { wrapper });
+  it("closes clean tab immediately without confirmation prompt", async () => {
+    const host = new InMemoryWorkspaceHost();
+    const promptSpy = vi.spyOn(host, "promptSaveBeforeClose");
+    const customWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+      <TabProvider host={host}>{children}</TabProvider>
+    );
+
+    const { result } = renderHook(() => useTabs(), { wrapper: customWrapper });
 
     act(() => {
       result.current.createUntitledTab();
     });
 
     const tabToClose = result.current.tabs[0].id;
-    act(() => {
-      const closed = result.current.closeTab(tabToClose);
-      expect(closed).toBe(true);
+    let closed = false;
+    await act(async () => {
+      closed = await result.current.closeTab(tabToClose);
     });
 
-    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(closed).toBe(true);
+    expect(promptSpy).not.toHaveBeenCalled();
     expect(result.current.tabs.find((t) => t.id === tabToClose)).toBeUndefined();
   });
 
-  it("prompts before closing dirty tab and cancels if prompt rejected", () => {
-    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
-    const { result } = renderHook(() => useTabs(), { wrapper });
+  it("prompts before closing dirty tab and keeps tab open if Cancel is selected", async () => {
+    const host = new InMemoryWorkspaceHost();
+    host.nextPromptResult = "cancel";
+    const promptSpy = vi.spyOn(host, "promptSaveBeforeClose");
+
+    const customWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+      <TabProvider host={host}>{children}</TabProvider>
+    );
+
+    const { result } = renderHook(() => useTabs(), { wrapper: customWrapper });
     const tabId = result.current.tabs[0].id;
 
     act(() => {
       result.current.updateTabContent(tabId, "dirty content");
     });
 
-    let closed = false;
-    act(() => {
-      closed = result.current.closeTab(tabId);
+    let closed = true;
+    await act(async () => {
+      closed = await result.current.closeTab(tabId);
     });
 
-    expect(confirmSpy).toHaveBeenCalled();
+    expect(promptSpy).toHaveBeenCalledWith("Untitled 1");
     expect(closed).toBe(false);
     expect(result.current.tabs.find((t) => t.id === tabId)).toBeDefined();
-    confirmSpy.mockRestore();
+    expect(result.current.tabs[0].content).toBe("dirty content");
   });
 
-  it("closes dirty tab when prompt is confirmed and leaves tabs empty if last tab closed", () => {
-    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
-    const { result } = renderHook(() => useTabs(), { wrapper });
+  it("closes dirty tab without saving when Don't Save is selected", async () => {
+    const host = new InMemoryWorkspaceHost();
+    host.nextPromptResult = "dont-save";
+    const saveSpy = vi.spyOn(host, "saveFileAtomic");
+
+    const customWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+      <TabProvider host={host}>{children}</TabProvider>
+    );
+
+    const { result } = renderHook(() => useTabs(), { wrapper: customWrapper });
     const tabId = result.current.tabs[0].id;
 
     act(() => {
-      result.current.updateTabContent(tabId, "dirty content");
+      result.current.updateTabContent(tabId, "dirty content to discard");
     });
 
     let closed = false;
-    act(() => {
-      closed = result.current.closeTab(tabId);
+    await act(async () => {
+      closed = await result.current.closeTab(tabId);
     });
 
-    expect(confirmSpy).toHaveBeenCalled();
+    expect(closed).toBe(true);
+    expect(saveSpy).not.toHaveBeenCalled();
+    expect(result.current.tabs).toHaveLength(0);
+  });
+
+  it("prompts Save on dirty untitled tab, keeps tab open if Save As dialog is cancelled", async () => {
+    const host = new InMemoryWorkspaceHost();
+    host.nextPromptResult = "save";
+    host.nextSaveDialogResult = null; // user cancels save file dialog
+    const saveDialogSpy = vi.spyOn(host, "saveFileDialog");
+
+    const customWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+      <TabProvider host={host}>{children}</TabProvider>
+    );
+
+    const { result } = renderHook(() => useTabs(), { wrapper: customWrapper });
+    const tabId = result.current.tabs[0].id;
+
+    act(() => {
+      result.current.updateTabContent(tabId, "untitled notes");
+    });
+
+    let closed = true;
+    await act(async () => {
+      closed = await result.current.closeTab(tabId);
+    });
+
+    expect(saveDialogSpy).toHaveBeenCalledWith("Untitled 1");
+    expect(closed).toBe(false);
+    expect(result.current.tabs.find((t) => t.id === tabId)).toBeDefined();
+    expect(result.current.tabs[0].isDirty).toBe(true);
+  });
+
+  it("prompts Save on dirty untitled tab, saves atomically and closes tab when path is selected", async () => {
+    const host = new InMemoryWorkspaceHost();
+    host.nextPromptResult = "save";
+    host.nextSaveDialogResult = "/workspace/my-new-note.md";
+    const saveSpy = vi.spyOn(host, "saveFileAtomic");
+
+    const customWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+      <TabProvider host={host}>{children}</TabProvider>
+    );
+
+    const { result } = renderHook(() => useTabs(), { wrapper: customWrapper });
+    const tabId = result.current.tabs[0].id;
+
+    act(() => {
+      result.current.updateTabContent(tabId, "# Fresh notes");
+    });
+
+    let closed = false;
+    await act(async () => {
+      closed = await result.current.closeTab(tabId);
+    });
+
+    expect(saveSpy).toHaveBeenCalledWith("/workspace/my-new-note.md", "# Fresh notes");
     expect(closed).toBe(true);
     expect(result.current.tabs).toHaveLength(0);
-    expect(result.current.activeTabId).toBeNull();
-    expect(result.current.activeTab).toBeNull();
-    confirmSpy.mockRestore();
+    expect(host.files.get("/workspace/my-new-note.md")).toBe("# Fresh notes");
+    expect(host.getRecentFiles()).toContain("/workspace/my-new-note.md");
+  });
+
+  it("prompts Save on dirty untitled tab, keeps tab open with error status if atomic save throws", async () => {
+    const host = new InMemoryWorkspaceHost();
+    host.nextPromptResult = "save";
+    host.nextSaveDialogResult = "/workspace/error-note.md";
+    host.saveFileAtomicErrors.set("/workspace/error-note.md", "Permission denied");
+
+    const customWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+      <TabProvider host={host}>{children}</TabProvider>
+    );
+
+    const { result } = renderHook(() => useTabs(), { wrapper: customWrapper });
+    const tabId = result.current.tabs[0].id;
+
+    act(() => {
+      result.current.updateTabContent(tabId, "content causing write error");
+    });
+
+    let closed = true;
+    await act(async () => {
+      closed = await result.current.closeTab(tabId);
+    });
+
+    // Tab must remain open when save fails
+    expect(closed).toBe(false);
+    const tab = result.current.tabs.find((t) => t.id === tabId);
+    expect(tab).toBeDefined();
+    expect(tab?.saveStatus).toBe("error");
+    expect(tab?.saveError).toBe("Permission denied");
+    expect(tab?.isDirty).toBe(true);
+  });
+
+  it("prompts Save on dirty existing tab, saves directly to existing path and closes tab", async () => {
+    const host = new InMemoryWorkspaceHost({ "/docs/report.md": "original report" });
+    host.nextPromptResult = "save";
+    const saveSpy = vi.spyOn(host, "saveFileAtomic");
+    const saveDialogSpy = vi.spyOn(host, "saveFileDialog");
+
+    const customWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+      <TabProvider host={host}>{children}</TabProvider>
+    );
+
+    const { result } = renderHook(() => useTabs(), { wrapper: customWrapper });
+
+    let docTabId = "";
+    await act(async () => {
+      docTabId = await result.current.openTab("/docs/report.md");
+    });
+
+    act(() => {
+      result.current.updateTabContent(docTabId, "updated report content");
+    });
+
+    let closed = false;
+    await act(async () => {
+      closed = await result.current.closeTab(docTabId);
+    });
+
+    expect(saveDialogSpy).not.toHaveBeenCalled(); // No Save As dialog for existing file
+    expect(saveSpy).toHaveBeenCalledWith("/docs/report.md", "updated report content");
+    expect(closed).toBe(true);
+    expect(host.files.get("/docs/report.md")).toBe("updated report content");
+  });
+
+  it("saveTab on untitled tab triggers saveFileDialog and updates tab title, path, and recentFiles", async () => {
+    const host = new InMemoryWorkspaceHost();
+    host.nextSaveDialogResult = "/projects/notes/architecture.md";
+
+    const customWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+      <TabProvider host={host}>{children}</TabProvider>
+    );
+
+    const { result } = renderHook(() => useTabs(), { wrapper: customWrapper });
+    const tabId = result.current.tabs[0].id;
+
+    act(() => {
+      result.current.updateTabContent(tabId, "# Architecture Plan");
+    });
+
+    let saved = false;
+    await act(async () => {
+      saved = await result.current.saveTab(tabId);
+    });
+
+    expect(saved).toBe(true);
+    const tab = result.current.tabs[0];
+    expect(tab.filePath).toBe("/projects/notes/architecture.md");
+    expect(tab.title).toBe("architecture.md");
+    expect(tab.isDirty).toBe(false);
+    expect(tab.saveStatus).toBe("saved");
+    expect(host.files.get("/projects/notes/architecture.md")).toBe("# Architecture Plan");
+    expect(host.getRecentFiles()).toContain("/projects/notes/architecture.md");
+  });
+
+  it("saveTab on untitled tab returns false and leaves tab dirty if dialog is cancelled", async () => {
+    const host = new InMemoryWorkspaceHost();
+    host.nextSaveDialogResult = null; // user cancelled dialog
+
+    const customWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+      <TabProvider host={host}>{children}</TabProvider>
+    );
+
+    const { result } = renderHook(() => useTabs(), { wrapper: customWrapper });
+    const tabId = result.current.tabs[0].id;
+
+    act(() => {
+      result.current.updateTabContent(tabId, "# Unsaved Draft");
+    });
+
+    let saved = true;
+    await act(async () => {
+      saved = await result.current.saveTab(tabId);
+    });
+
+    expect(saved).toBe(false);
+    const tab = result.current.tabs[0];
+    expect(tab.filePath).toBeUndefined();
+    expect(tab.isDirty).toBe(true);
   });
 
   it("flushes pending debounced save when switching tabs with InMemoryWorkspaceHost", async () => {

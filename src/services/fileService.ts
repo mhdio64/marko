@@ -1,5 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
-import { open as tauriDialogOpen } from "@tauri-apps/plugin-dialog";
+import {
+  open as tauriDialogOpen,
+  save as tauriDialogSave,
+} from "@tauri-apps/plugin-dialog";
 
 export interface FileDialogFilter {
   name: string;
@@ -9,6 +12,41 @@ export interface FileDialogFilter {
 export interface OpenFileDialogOptions {
   multiple?: boolean;
   filters?: FileDialogFilter[];
+}
+
+export interface SaveFileDialogOptions {
+  defaultPath?: string;
+  title?: string;
+  filters?: FileDialogFilter[];
+}
+
+/**
+ * Opens the native OS file save dialog to choose destination for Markdown file.
+ * @returns Path of chosen file location, or null if cancelled.
+ */
+export async function saveFileDialog(
+  options?: SaveFileDialogOptions
+): Promise<string | null> {
+  try {
+    const selected = await tauriDialogSave({
+      defaultPath: options?.defaultPath,
+      title: options?.title ?? "Save Markdown Document",
+      filters: options?.filters ?? [
+        {
+          name: "Markdown Files",
+          extensions: ["md", "markdown", "txt"],
+        },
+        {
+          name: "All Files",
+          extensions: ["*"],
+        },
+      ],
+    });
+    return selected;
+  } catch (error) {
+    console.warn("saveFileDialog failed:", error);
+    return null;
+  }
 }
 
 /**

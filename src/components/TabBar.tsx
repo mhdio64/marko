@@ -48,9 +48,9 @@ export const TabBar: React.FC<TabBarProps> = ({ className = "" }) => {
                 type="button"
                 className="tab-close-btn"
                 aria-label={`Close ${tab.title}`}
-                onClick={(e) => {
+                onClick={async (e) => {
                   e.stopPropagation();
-                  closeTab(tab.id);
+                  await closeTab(tab.id);
                 }}
                 data-testid={`tab-close-${tab.id}`}
                 title="Close tab"
