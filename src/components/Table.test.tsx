@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
+// @ts-expect-error no @types/node in browser tsconfig
+import fs from "node:fs";
+// @ts-expect-error no @types/node in browser tsconfig
+import path from "node:path";
 import { Editor } from "./Editor";
 
 vi.mock("../services/fileService", () => ({
@@ -143,6 +147,14 @@ describe("Visual Interactive Tables in Editor", () => {
     fireEvent.click(deleteTableBtn);
     expect(container.querySelector("table")).not.toBeInTheDocument();
     expect(screen.queryByTestId("table-context-toolbar")).not.toBeInTheDocument();
+  });
+
+  it("styles contextual table action buttons with auto width and nowrap to prevent vertical text wrapping", () => {
+    const editorCssPath = path.resolve("src/components/Editor.css");
+    const editorCss = fs.readFileSync(editorCssPath, "utf-8");
+
+    expect(editorCss).toMatch(/\.table-action-btn\s*\{[^}]*width:\s*auto;/);
+    expect(editorCss).toMatch(/\.table-action-btn\s*\{[^}]*white-space:\s*nowrap;/);
   });
 
   it("handles Tab navigation through cells and automatically appends a new row at the table end", () => {

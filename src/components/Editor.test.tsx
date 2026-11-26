@@ -1,13 +1,7 @@
 import { useState } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { Editor } from "./Editor";
-import * as fileService from "../services/fileService";
-
-vi.mock("../services/fileService", () => ({
-  saveFileAtomic: vi.fn(),
-  readFileContent: vi.fn(),
-}));
 
 describe("Editor component", () => {
   beforeEach(() => {
@@ -91,14 +85,12 @@ describe("Editor component", () => {
     expect(screen.getByTestId("editor-live-preview")).toBeInTheDocument();
   });
 
-  it("triggers debounced atomic save when content is modified", async () => {
-    vi.mocked(fileService.saveFileAtomic).mockResolvedValue(undefined);
-
+  it("calls onContentChange when content is modified in Source Mode", () => {
+    const handleContentChange = vi.fn();
     const { container } = render(
       <Editor
         initialContent="# Initial Doc"
-        filePath="C:/notes/test.md"
-        debounceMs={500}
+        onContentChange={handleContentChange}
       />
     );
 
@@ -110,52 +102,35 @@ describe("Editor component", () => {
       target: { value: "# Modified Doc Content" },
     });
 
-    // Should indicate saving state
-    expect(screen.getByTestId("save-indicator")).toHaveTextContent(/saving/i);
-    expect(fileService.saveFileAtomic).not.toHaveBeenCalled();
-
-    // Fast-forward debounce time
-    await act(async () => {
-      vi.advanceTimersByTime(550);
-    });
-
-    expect(fileService.saveFileAtomic).toHaveBeenCalledWith(
-      "C:/notes/test.md",
-      "# Modified Doc Content"
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId("save-indicator")).toHaveTextContent(/saved/i);
-    });
+    expect(handleContentChange).toHaveBeenCalledWith("# Modified Doc Content");
   });
 
-  it("displays save error indicator when atomic save fails", async () => {
-    vi.mocked(fileService.saveFileAtomic).mockRejectedValue(
-      new Error("Disk write error")
-    );
-
-    const { container } = render(
+  it("displays saveStatus and saveError props in the toolbar indicator", () => {
+    const { rerender } = render(
       <Editor
-        initialContent="# Error Test"
-        filePath="bad/path.md"
-        debounceMs={500}
+        initialContent="# Save Status Test"
+        saveStatus="saving"
       />
     );
+    expect(screen.getByTestId("save-indicator")).toHaveTextContent(/saving/i);
 
-    fireEvent.keyDown(container.firstChild as Element, { key: "/", ctrlKey: true });
-    const textarea = screen.getByTestId("editor-source-textarea");
+    rerender(
+      <Editor
+        initialContent="# Save Status Test"
+        saveStatus="saved"
+      />
+    );
+    expect(screen.getByTestId("save-indicator")).toHaveTextContent(/saved/i);
 
-    fireEvent.change(textarea, {
-      target: { value: "# Failed save" },
-    });
-
-    await act(async () => {
-      vi.advanceTimersByTime(550);
-    });
-
-    await waitFor(() => {
-      expect(screen.getByTestId("save-indicator")).toHaveTextContent(/error|failed/i);
-    });
+    rerender(
+      <Editor
+        initialContent="# Save Status Test"
+        saveStatus="error"
+        saveError="Disk write error"
+      />
+    );
+    expect(screen.getByTestId("save-indicator")).toHaveTextContent(/save error/i);
+    expect(screen.getByTestId("save-indicator")).toHaveAttribute("title", "Disk write error");
   });
 
   it("verifies roundtrip Markdown fidelity across mode toggles", () => {

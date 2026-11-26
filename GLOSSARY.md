@@ -20,6 +20,10 @@ _Avoid_: Markup reveal, raw toggle
 A single-surface document interface combining real-time typography rendering with inline syntax expansion and folding, eliminating separate preview and source views.
 _Avoid_: Hybrid mode, dual editor
 
+**Document Workspace**:
+The unified session coordinator managing open document tabs, dirty state tracking, debounced atomic persistence, and file association lifecycles behind a single host seam.
+_Avoid_: Tab manager, file controller
+
 **Source Mode**:
 Plain text editing mode displaying raw unrendered Markdown formatting syntax.
 _Avoid_: Raw mode, Code view
@@ -53,8 +57,12 @@ Centered content container with constrained maximum width and responsive horizon
 _Avoid_: Text box, content gutter
 
 **Unified Header**:
-Single consolidated window header combining application branding, document tab workspace, and global action controls within one horizontal bar.
-_Avoid_: Titlebar stack, top chrome
+Single consolidated window header combining application branding, document tab workspace, and global action controls within one horizontal bar featuring borderless ghost action buttons, subtle vertical section dividers, and elevated active tab indicator.
+_Avoid_: Titlebar stack, top chrome, boxed button toolbar
+
+**Floating Island Toolbar**:
+A horizontally centered, capsule-shaped floating formatting toolbar positioned above the reading column with subtle elevation and frosted-glass backdrop, combining editing tools with atomic save status.
+_Avoid_: Fixed toolbar, top bar, formatting ribbon
 
 **Smart Paste**:
 Pipeline that converts structured HTML/rich-text clipboard data into clean GitHub-Flavored Markdown while preserving tables, code blocks, and language tags.

@@ -6,6 +6,7 @@ import {
   getCliArgs,
   openFileDialog,
   openFolderDialog,
+  saveFileDialog,
 } from "./fileService";
 import * as tauriCore from "@tauri-apps/api/core";
 import * as tauriDialog from "@tauri-apps/plugin-dialog";
@@ -16,6 +17,7 @@ vi.mock("@tauri-apps/api/core", () => ({
 
 vi.mock("@tauri-apps/plugin-dialog", () => ({
   open: vi.fn(),
+  save: vi.fn(),
 }));
 
 describe("fileService", () => {
@@ -153,6 +155,39 @@ describe("fileService", () => {
       vi.mocked(tauriDialog.open).mockRejectedValueOnce(new Error("Cancelled"));
       const result2 = await openFolderDialog();
       expect(result2).toBeNull();
+    });
+  });
+
+  describe("saveFileDialog", () => {
+    it("opens native save dialog with default title and markdown filters", async () => {
+      vi.mocked(tauriDialog.save).mockResolvedValueOnce("/path/to/saved.md");
+      const result = await saveFileDialog({ defaultPath: "Untitled 1.md" });
+
+      expect(tauriDialog.save).toHaveBeenCalledWith({
+        defaultPath: "Untitled 1.md",
+        title: "Save Markdown Document",
+        filters: [
+          {
+            name: "Markdown Files",
+            extensions: ["md", "markdown", "txt"],
+          },
+          {
+            name: "All Files",
+            extensions: ["*"],
+          },
+        ],
+      });
+      expect(result).toBe("/path/to/saved.md");
+    });
+
+    it("returns null if save dialog is cancelled or throws", async () => {
+      vi.mocked(tauriDialog.save).mockResolvedValueOnce(null);
+      const res1 = await saveFileDialog();
+      expect(res1).toBeNull();
+
+      vi.mocked(tauriDialog.save).mockRejectedValueOnce(new Error("Save dialog failed"));
+      const res2 = await saveFileDialog();
+      expect(res2).toBeNull();
     });
   });
 });

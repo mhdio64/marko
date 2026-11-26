@@ -10,6 +10,8 @@ vi.mock("@tauri-apps/api/core", () => ({
 
 vi.mock("@tauri-apps/plugin-dialog", () => ({
   open: vi.fn(),
+  save: vi.fn(),
+  message: vi.fn(),
 }));
 
 describe("App Desktop Shell", () => {
@@ -140,6 +142,43 @@ describe("App Desktop Shell", () => {
     await waitFor(() => {
       expect(tauriDialog.open).toHaveBeenCalled();
       expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("shortcut.md");
+    });
+  });
+
+  it("closes the single remaining tab and displays the empty state with the Open File button", () => {
+    render(<App />);
+
+    // Initially there is 1 tab: Untitled 1
+    const closeBtn = screen.getByRole("button", { name: /close untitled 1/i });
+    fireEvent.click(closeBtn);
+
+    // Tab bar should now have 0 tabs
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+
+    // Editor should not be rendered
+    expect(screen.queryByTestId("marko-editor")).not.toBeInTheDocument();
+
+    // The center empty state with the Open File button should be displayed
+    expect(screen.getByText("No document opened")).toBeInTheDocument();
+    expect(screen.getByTestId("no-tab-open-file-btn")).toBeInTheDocument();
+  });
+
+  it("triggers saveFileDialog and saves file when Ctrl+S is pressed on active untitled tab", async () => {
+    vi.mocked(tauriDialog.save).mockResolvedValueOnce("C:/notes/saved-via-ctrl-s.md");
+    vi.mocked(tauriCore.invoke).mockImplementation((cmd) => {
+      if (cmd === "save_file_atomic") {
+        return Promise.resolve(undefined);
+      }
+      return Promise.resolve(undefined);
+    });
+
+    render(<App />);
+
+    fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+
+    await waitFor(() => {
+      expect(tauriDialog.save).toHaveBeenCalled();
+      expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("saved-via-ctrl-s.md");
     });
   });
 });

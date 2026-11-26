@@ -9,7 +9,6 @@ import dastkhatBoldWoff2 from "../assets/fonts/dastkhat/Dastkhat-Bold.woff2";
 import dastkhatRegularTtf from "../assets/fonts/dastkhat/Dastkhat-Regular.ttf";
 import dastkhatBoldTtf from "../assets/fonts/dastkhat/Dastkhat-Bold.ttf";
 import { Editor } from "./Editor";
-import { Viewer } from "./Viewer";
 
 describe("Typography & GitHub Themes Verification", () => {
   it("bundles Dastkhat font assets into local assets and can be imported", () => {
@@ -51,11 +50,6 @@ describe("Typography & GitHub Themes Verification", () => {
     const editorCss = fs.readFileSync(editorCssPath, "utf-8");
 
     expect(editorCss).toContain("var(--font-mono)");
-
-    const viewerCssPath = path.resolve("src/components/Viewer.css");
-    const viewerCss = fs.readFileSync(viewerCssPath, "utf-8");
-
-    expect(viewerCss).toContain("var(--font-mono)");
   });
 
   it("defines GitHub Primer color tokens for both Light and Dark themes", () => {
@@ -88,18 +82,10 @@ describe("Typography & GitHub Themes Verification", () => {
     expect(toolbarEl).toBeInTheDocument();
   });
 
-  it("renders Viewer with proper container classes using CSS variables", () => {
-    // In default Live Preview mode
-    const { container, unmount } = render(<Viewer initialContent="Sample markdown preview" />);
-    const contentContainer = screen.getByTestId("viewer-content");
-    expect(contentContainer).toBeInTheDocument();
-    expect(contentContainer.className).toContain("viewer-content-container");
-    expect(container.querySelector(".marko-editor")).toBeInTheDocument();
-    unmount();
-
-    // When raw mode is selected
-    render(<Viewer initialContent="Sample markdown preview" defaultEditing={false} />);
-    const rawEl = screen.getByTestId("viewer-content").querySelector(".viewer-markdown-raw");
-    expect(rawEl).toBeInTheDocument();
+  it("renders Editor reading column with proper container classes using CSS variables", () => {
+    const { container } = render(<Editor initialContent="Sample markdown preview" />);
+    const liveContainer = screen.getByTestId("editor-live-preview");
+    expect(liveContainer).toBeInTheDocument();
+    expect(container.querySelector(".editor-reading-column")).toBeInTheDocument();
   });
 });

@@ -14,7 +14,6 @@ import { MathInline, MathBlock } from "../extensions/Math";
 import { Frontmatter } from "../extensions/Frontmatter";
 import { ObsidianLivePreview } from "../extensions/ObsidianLivePreview";
 import { detectDirection } from "../utils/bidi";
-import { saveFileAtomic } from "../services/fileService";
 import {
   Bold,
   Italic,
@@ -71,10 +70,13 @@ const CustomCodeBlockLowlight = CodeBlockLowlight.extend({
 export interface EditorProps {
   filePath?: string;
   initialContent?: string;
+  content?: string;
   onContentChange?: (content: string) => void;
   debounceMs?: number;
-  onSave?: (savedContent: string) => void;
-  onSaveStatusChange?: (status: "idle" | "saving" | "saved" | "error") => void;
+  saveStatus?: SaveStatus;
+  saveError?: string | null;
+  onSave?: (savedContent?: string) => void;
+  onSaveStatusChange?: (status: SaveStatus) => void;
   onEditorReady?: (editor: any) => void;
 }
 
@@ -82,25 +84,33 @@ export type EditorMode = "live" | "source";
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
 
 export const Editor: React.FC<EditorProps> = ({
-  filePath,
+  filePath: _filePath,
   initialContent = "",
+  content,
   onContentChange,
-  debounceMs = 600,
+  debounceMs: _debounceMs,
+  saveStatus,
+  saveError,
   onSave,
   onSaveStatusChange,
   onEditorReady,
 }) => {
+  const effectiveInitialContent = content !== undefined ? content : initialContent;
   const [mode, setMode] = useState<EditorMode>("live");
-  const [sourceContent, setSourceContent] = useState(initialContent);
-  const [saveStatus, setSaveStatus] = useState<SaveStatus>(
-    initialContent ? "saved" : "idle"
+  const [sourceContent, setSourceContent] = useState(effectiveInitialContent);
+  const [internalSaveStatus, setInternalSaveStatus] = useState<SaveStatus>(
+    effectiveInitialContent ? "saved" : "idle"
   );
-  const [saveError, setSaveError] = useState<string | null>(null);
   const [activeDirection, setActiveDirection] = useState<"rtl" | "ltr">("ltr");
+
+  const effectiveSaveStatus: SaveStatus =
+    saveStatus !== undefined ? saveStatus : internalSaveStatus;
+  const effectiveSaveError = saveError ?? null;
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const sourceContainerRef = useRef<HTMLDivElement>(null);
-  const previousInitialContentRef = useRef(initialContent);
+  const previousInitialContentRef = useRef(effectiveInitialContent);
+  const latestContentRef = useRef(effectiveInitialContent);
 
   const adjustTextareaHeight = useCallback(() => {
     const el = textareaRef.current;
@@ -154,53 +164,6 @@ export const Editor: React.FC<EditorProps> = ({
     setActiveDirection(dir || "ltr");
   }, []);
 
-  const updateSaveStatus = useCallback(
-    (status: SaveStatus) => {
-      setSaveStatus(status);
-      onSaveStatusChange?.(status);
-    },
-    [onSaveStatusChange]
-  );
-
-  const triggerDebouncedSave = useCallback(
-    (contentToSave: string) => {
-      latestContentRef.current = contentToSave;
-
-      if (!filePathRef.current) {
-        updateSaveStatus("idle");
-        return;
-      }
-
-      updateSaveStatus("saving");
-      setSaveError(null);
-
-      if (saveTimerRef.current) {
-        clearTimeout(saveTimerRef.current);
-      }
-
-      saveTimerRef.current = setTimeout(async () => {
-        const path = filePathRef.current;
-        if (!path) return;
-        try {
-          await saveFileAtomic(path, latestContentRef.current);
-          updateSaveStatus("saved");
-          onSave?.(latestContentRef.current);
-        } catch (err: unknown) {
-          updateSaveStatus("error");
-          const msg =
-            err instanceof Error ? err.message : "Failed to save file";
-          setSaveError(msg);
-        }
-      }, debounceMs);
-    },
-    [debounceMs, onSave, updateSaveStatus]
-  );
-
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const latestContentRef = useRef(initialContent);
-  const filePathRef = useRef(filePath);
-  filePathRef.current = filePath;
-
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -250,7 +213,7 @@ export const Editor: React.FC<EditorProps> = ({
       SmartPaste,
       ObsidianLivePreview,
     ],
-    content: initialContent,
+    content: effectiveInitialContent,
     onUpdate: ({ editor }) => {
       const markdownStorage = (editor.storage as Record<string, any>).markdown;
       const md =
@@ -261,7 +224,6 @@ export const Editor: React.FC<EditorProps> = ({
       previousInitialContentRef.current = md;
       setSourceContent(md);
       onContentChange?.(md);
-      triggerDebouncedSave(md);
       updateActiveDirection(editor);
     },
     onSelectionUpdate: ({ editor }) => {
@@ -279,33 +241,25 @@ export const Editor: React.FC<EditorProps> = ({
     }
   }, [editor, onEditorReady, updateActiveDirection]);
 
-  // Synchronize only when initialContent prop genuinely changes from outside
+  // Synchronize only when content/initialContent prop genuinely changes from outside
   useEffect(() => {
+    const nextContent = content !== undefined ? content : initialContent;
     if (
-      initialContent !== undefined &&
-      initialContent !== latestContentRef.current &&
-      initialContent !== previousInitialContentRef.current
+      nextContent !== undefined &&
+      nextContent !== latestContentRef.current &&
+      nextContent !== previousInitialContentRef.current
     ) {
-      previousInitialContentRef.current = initialContent;
-      latestContentRef.current = initialContent;
-      setSourceContent(initialContent);
+      previousInitialContentRef.current = nextContent;
+      latestContentRef.current = nextContent;
+      setSourceContent(nextContent);
       if (editor && !editor.isDestroyed) {
-        editor.commands.setContent(initialContent);
+        editor.commands.setContent(nextContent);
         updateActiveDirection(editor);
       }
-      if (filePath) {
-        updateSaveStatus("saved");
-      }
+      setInternalSaveStatus("saved");
+      onSaveStatusChange?.("saved");
     }
-  }, [initialContent, editor, filePath, updateSaveStatus, updateActiveDirection]);
-
-  useEffect(() => {
-    return () => {
-      if (saveTimerRef.current) {
-        clearTimeout(saveTimerRef.current);
-      }
-    };
-  }, []);
+  }, [content, initialContent, editor, onSaveStatusChange, updateActiveDirection]);
 
   const toggleMode = useCallback(() => {
     setMode((prevMode) => {
@@ -330,7 +284,11 @@ export const Editor: React.FC<EditorProps> = ({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "/") {
+      if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) {
+        e.preventDefault();
+        e.stopPropagation();
+        onSave?.(latestContentRef.current);
+      } else if ((e.ctrlKey || e.metaKey) && e.key === "/") {
         e.preventDefault();
         e.stopPropagation();
         toggleMode();
@@ -369,14 +327,13 @@ export const Editor: React.FC<EditorProps> = ({
         }
       }
     },
-    [toggleMode, mode, editor, updateActiveDirection]
+    [toggleMode, mode, editor, updateActiveDirection, onSave]
   );
 
   const handleSourceChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newContent = e.target.value;
     setSourceContent(newContent);
     onContentChange?.(newContent);
-    triggerDebouncedSave(newContent);
     adjustTextareaHeight();
   };
 
@@ -526,31 +483,31 @@ export const Editor: React.FC<EditorProps> = ({
                 className="format-btn table-action-btn"
                 data-testid="table-add-row-before"
                 onClick={() => editor.chain().focus().addRowBefore().run()}
-                title="Add Row Before"
+                title="Add Row Above (افزودن سطر بالا)"
                 aria-label="Add Row Before"
               >
-                + Row Above
+                + Row ↑
               </button>
               <button
                 type="button"
                 className="format-btn table-action-btn"
                 data-testid="table-add-row-after"
                 onClick={() => editor.chain().focus().addRowAfter().run()}
-                title="Add Row After"
+                title="Add Row Below (افزودن سطر پایین)"
                 aria-label="Add Row After"
               >
-                + Row Below
+                + Row ↓
               </button>
               <button
                 type="button"
                 className="format-btn table-action-btn table-delete-btn"
                 data-testid="table-delete-row"
                 onClick={() => editor.chain().focus().deleteRow().run()}
-                title="Delete Row"
+                title="Delete Row (حذف سطر)"
                 aria-label="Delete Row"
               >
-                <Trash2 size={12} style={{ marginRight: 3, verticalAlign: "middle" }} />
-                Del Row
+                <Trash2 size={11} style={{ marginRight: 3, verticalAlign: "middle" }} />
+                Row
               </button>
               <span className="toolbar-separator" />
               <button
@@ -558,31 +515,31 @@ export const Editor: React.FC<EditorProps> = ({
                 className="format-btn table-action-btn"
                 data-testid="table-add-col-before"
                 onClick={() => editor.chain().focus().addColumnBefore().run()}
-                title="Add Column Before"
+                title="Add Column Before (افزودن ستون قبل)"
                 aria-label="Add Column Before"
               >
-                + Col Left
+                + Col ←
               </button>
               <button
                 type="button"
                 className="format-btn table-action-btn"
                 data-testid="table-add-col-after"
                 onClick={() => editor.chain().focus().addColumnAfter().run()}
-                title="Add Column After"
+                title="Add Column After (افزودن ستون بعد)"
                 aria-label="Add Column After"
               >
-                + Col Right
+                + Col →
               </button>
               <button
                 type="button"
                 className="format-btn table-action-btn table-delete-btn"
                 data-testid="table-delete-col"
                 onClick={() => editor.chain().focus().deleteColumn().run()}
-                title="Delete Column"
+                title="Delete Column (حذف ستون)"
                 aria-label="Delete Column"
               >
-                <Trash2 size={12} style={{ marginRight: 3, verticalAlign: "middle" }} />
-                Del Col
+                <Trash2 size={11} style={{ marginRight: 3, verticalAlign: "middle" }} />
+                Col
               </button>
               <span className="toolbar-separator" />
               <button
@@ -590,42 +547,43 @@ export const Editor: React.FC<EditorProps> = ({
                 className="format-btn table-action-btn table-danger-btn"
                 data-testid="table-delete-table"
                 onClick={() => editor.chain().focus().deleteTable().run()}
-                title="Delete Table"
+                title="Delete Table (حذف جدول)"
                 aria-label="Delete Table"
               >
-                <Trash2 size={12} style={{ marginRight: 3, verticalAlign: "middle" }} />
-                Del Table
+                <Trash2 size={11} style={{ marginRight: 3, verticalAlign: "middle" }} />
+                Table
               </button>
             </div>
           )}
         </div>
 
         <div className="editor-status-bar">
+          {effectiveSaveStatus !== "idle" && <span className="toolbar-divider" />}
           <span
             data-testid="save-indicator"
             role="status"
-            className={`save-indicator status-${saveStatus}`}
-            title={saveError || undefined}
+            className={`save-indicator status-${effectiveSaveStatus}`}
+            title={effectiveSaveError || undefined}
           >
-            {saveStatus === "saving" && (
+            {effectiveSaveStatus === "saving" && (
               <>
                 <Loader2 size={12} className="spin" style={{ marginRight: 4, verticalAlign: "middle" }} />
                 Saving...
               </>
             )}
-            {saveStatus === "saved" && (
+            {effectiveSaveStatus === "saved" && (
               <>
                 <CheckCircle2 size={12} style={{ marginRight: 4, verticalAlign: "middle" }} />
                 Saved
               </>
             )}
-            {saveStatus === "error" && (
+            {effectiveSaveStatus === "error" && (
               <>
                 <AlertCircle size={12} style={{ marginRight: 4, verticalAlign: "middle" }} />
                 Save Error
               </>
             )}
-            {saveStatus === "idle" && ""}
+            {effectiveSaveStatus === "idle" && ""}
           </span>
         </div>
       </header>
