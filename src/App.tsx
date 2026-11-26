@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { TabProvider, useTabs } from "./context/TabContext";
 import { TabBar } from "./components/TabBar";
 import { Sidebar } from "./components/Sidebar";
-import { Viewer } from "./components/Viewer";
+import { Editor } from "./components/Editor";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { ExportMenu } from "./components/ExportMenu";
 import { getCliArgs, openFileDialog } from "./services/fileService";
@@ -100,21 +100,19 @@ function AppContent() {
           onClose={() => setIsSidebarOpen(false)}
         />
         <div className="marko-workspace">
-          <div className="marko-workspace-body">
+          <div className="marko-workspace-body" data-testid="viewer-content">
             {activeTab ? (
-              <Viewer
+              <Editor
                 key={activeTab.id}
-                filePath={activeTab.filePath}
-                initialContent={activeTab.content}
+                content={activeTab.content}
+                saveStatus={activeTab.saveStatus}
+                saveError={activeTab.saveError}
                 onContentChange={(newContent) => {
                   updateTabContent(activeTab.id, newContent);
                 }}
-                onFileLoaded={(path, content) => {
-                  openTab(path, content);
-                }}
               />
             ) : (
-              <div className="marko-no-tab" data-testid="viewer-content">
+              <div className="marko-no-tab">
                 <div className="viewer-empty-state">
                   <p className="viewer-empty-title">No document opened</p>
                   <p className="viewer-empty-subtitle">
