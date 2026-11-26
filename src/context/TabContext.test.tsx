@@ -188,7 +188,7 @@ describe("TabContext", () => {
     confirmSpy.mockRestore();
   });
 
-  it("closes dirty tab when prompt is confirmed", () => {
+  it("closes dirty tab when prompt is confirmed and leaves tabs empty if last tab closed", () => {
     const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
     const { result } = renderHook(() => useTabs(), { wrapper });
     const tabId = result.current.tabs[0].id;
@@ -204,8 +204,9 @@ describe("TabContext", () => {
 
     expect(confirmSpy).toHaveBeenCalled();
     expect(closed).toBe(true);
-    // When last tab is closed, a new untitled tab is provided
-    expect(result.current.tabs[0].id).not.toBe(tabId);
+    expect(result.current.tabs).toHaveLength(0);
+    expect(result.current.activeTabId).toBeNull();
+    expect(result.current.activeTab).toBeNull();
     confirmSpy.mockRestore();
   });
 

@@ -328,21 +328,8 @@ export const TabProvider: React.FC<TabProviderProps> = ({
       const remaining = latestTabsRef.current.filter((t) => t.id !== tabId);
 
       if (remaining.length === 0) {
-        // Single-tab invariant: create a fresh untitled tab
-        const nextCount = untitledCounter + 1;
-        setUntitledCounter(nextCount);
-        const newId = generateTabId();
-        const fallbackTab: Tab = {
-          id: newId,
-          title: `Untitled ${nextCount}`,
-          content: "",
-          isDirty: false,
-          lastSavedContent: "",
-          saveStatus: "idle",
-          saveError: null,
-        };
-        setTabs([fallbackTab]);
-        setActiveTabId(newId);
+        setTabs([]);
+        setActiveTabId(null);
         return true;
       }
 
@@ -359,7 +346,10 @@ export const TabProvider: React.FC<TabProviderProps> = ({
   );
 
   const activeTab = useMemo(() => {
-    return tabs.find((t) => t.id === activeTabId) || tabs[0] || null;
+    if (!activeTabId || tabs.length === 0) {
+      return null;
+    }
+    return tabs.find((t) => t.id === activeTabId) || null;
   }, [tabs, activeTabId]);
 
   const value = useMemo<TabContextType>(

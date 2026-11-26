@@ -142,4 +142,22 @@ describe("App Desktop Shell", () => {
       expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("shortcut.md");
     });
   });
+
+  it("closes the single remaining tab and displays the empty state with the Open File button", () => {
+    render(<App />);
+
+    // Initially there is 1 tab: Untitled 1
+    const closeBtn = screen.getByRole("button", { name: /close untitled 1/i });
+    fireEvent.click(closeBtn);
+
+    // Tab bar should now have 0 tabs
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+
+    // Editor should not be rendered
+    expect(screen.queryByTestId("marko-editor")).not.toBeInTheDocument();
+
+    // The center empty state with the Open File button should be displayed
+    expect(screen.getByText("No document opened")).toBeInTheDocument();
+    expect(screen.getByTestId("no-tab-open-file-btn")).toBeInTheDocument();
+  });
 });
