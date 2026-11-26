@@ -11,8 +11,8 @@
   width: 28px;
   height: 28px;
   padding: 0;
-  border: 1px solid var(--color-border-default, #d0d7de);
-  background-color: var(--color-canvas-default, #ffffff);
+  border: 1px solid transparent;
+  background-color: transparent;
   border-radius: 6px;
   color: var(--color-fg-muted, #656d76);
   cursor: pointer;
@@ -22,8 +22,7 @@
 
 .theme-cycle-btn:hover {
   color: var(--color-fg-default, #1f2328);
-  background-color: var(--color-canvas-subtle, #f6f8fa);
-  border-color: var(--color-border-default, #bbc0c4);
+  background-color: var(--color-canvas-inset, rgba(0, 0, 0, 0.06));
 }
 
 .theme-cycle-btn:focus-visible {
@@ -32,12 +31,13 @@
 }
 
 [data-theme="dark"] .theme-cycle-btn {
-  background-color: var(--color-canvas-subtle, #161b22);
-  border-color: var(--color-border-default, #30363d);
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--color-fg-muted, #8b949e);
 }
 
 [data-theme="dark"] .theme-cycle-btn:hover {
-  background-color: var(--color-canvas-inset, #21262d);
+  background-color: var(--color-canvas-inset, rgba(255, 255, 255, 0.08));
   color: var(--color-fg-default, #e6edf3);
 }
 

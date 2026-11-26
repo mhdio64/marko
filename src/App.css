@@ -91,8 +91,8 @@ body, html, #root {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 10px;
-  gap: 10px;
+  padding: 0 8px;
+  gap: 6px;
   user-select: none;
   box-sizing: border-box;
 }
@@ -100,20 +100,22 @@ body, html, #root {
 .marko-brand {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  padding-right: 2px;
 }
 
 .marko-logo-symbol {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  background-color: var(--color-accent-emphasis, #0969da);
-  color: var(--color-fg-on-emphasis, #ffffff);
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, #0969da 0%, #1f883d 100%);
+  color: #ffffff;
   font-weight: 700;
   border-radius: 5px;
-  font-size: 12px;
+  font-size: 11px;
+  box-shadow: 0 1px 2px rgba(9, 105, 218, 0.2);
 }
 
 .marko-title {
@@ -121,6 +123,16 @@ body, html, #root {
   font-size: 13px;
   color: var(--color-fg-default);
   letter-spacing: -0.2px;
+}
+
+.header-divider {
+  width: 1px;
+  height: 16px;
+  background-color: var(--color-border-default, #d0d7de);
+  opacity: 0.6;
+  margin: 0 2px;
+  align-self: center;
+  flex-shrink: 0;
 }
 
 .marko-header-center {
@@ -135,7 +147,7 @@ body, html, #root {
 .marko-header-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 3px;
   flex-shrink: 0;
 }
 
@@ -149,7 +161,7 @@ body, html, #root {
 .marko-header-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
@@ -161,8 +173,8 @@ body, html, #root {
   width: 28px;
   height: 28px;
   padding: 0;
-  background-color: var(--color-canvas-default, #ffffff);
-  border: 1px solid var(--color-border-default, #d0d7de);
+  background-color: transparent;
+  border: 1px solid transparent;
   border-radius: 6px;
   color: var(--color-fg-muted, #656d76);
   font-size: 14px;
@@ -174,8 +186,7 @@ body, html, #root {
 .marko-sidebar-toggle-btn:hover,
 .marko-header-action-btn:hover {
   color: var(--color-fg-default, #1f2328);
-  background-color: var(--color-canvas-subtle, #f6f8fa);
-  border-color: var(--color-border-default, #bbc0c4);
+  background-color: var(--color-canvas-inset, rgba(0, 0, 0, 0.06));
 }
 
 .marko-sidebar-toggle-btn:focus-visible,
@@ -186,13 +197,14 @@ body, html, #root {
 
 [data-theme="dark"] .marko-sidebar-toggle-btn,
 [data-theme="dark"] .marko-header-action-btn {
-  background-color: var(--color-canvas-subtle, #161b22);
-  border-color: var(--color-border-default, #30363d);
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--color-fg-muted, #8b949e);
 }
 
 [data-theme="dark"] .marko-sidebar-toggle-btn:hover,
 [data-theme="dark"] .marko-header-action-btn:hover {
-  background-color: var(--color-canvas-inset, #21262d);
+  background-color: var(--color-canvas-inset, rgba(255, 255, 255, 0.08));
   color: var(--color-fg-default, #e6edf3);
 }
 

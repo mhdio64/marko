@@ -72,6 +72,7 @@ function AppContent() {
             </span>
             <span className="marko-title">Marko</span>
           </div>
+          <span className="header-divider" />
         </div>
 
         <div className="marko-header-center">
@@ -79,6 +80,7 @@ function AppContent() {
         </div>
 
         <div className="marko-header-actions">
+          <span className="header-divider" />
           <button
             type="button"
             className="marko-header-action-btn"

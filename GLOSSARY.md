@@ -57,8 +57,8 @@ Centered content container with constrained maximum width and responsive horizon
 _Avoid_: Text box, content gutter
 
 **Unified Header**:
-Single consolidated window header combining application branding, document tab workspace, and global action controls within one horizontal bar.
-_Avoid_: Titlebar stack, top chrome
+Single consolidated window header combining application branding, document tab workspace, and global action controls within one horizontal bar featuring borderless ghost action buttons, subtle vertical section dividers, and elevated active tab indicator.
+_Avoid_: Titlebar stack, top chrome, boxed button toolbar
 
 **Floating Island Toolbar**:
 A horizontally centered, capsule-shaped floating formatting toolbar positioned above the reading column with subtle elevation and frosted-glass backdrop, combining editing tools with atomic save status.
