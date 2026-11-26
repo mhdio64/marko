@@ -208,4 +208,38 @@ describe("TabContext", () => {
     expect(result.current.tabs[0].id).not.toBe(tabId);
     confirmSpy.mockRestore();
   });
+
+  it("flushes pending debounced save when switching tabs with InMemoryWorkspaceHost", async () => {
+    const { InMemoryWorkspaceHost } = await import("../services/workspaceHost");
+    const host = new InMemoryWorkspaceHost({ "/docs/sample.md": "original content" });
+
+    const customWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+      <TabProvider host={host} autoSaveDebounceMs={1000}>{children}</TabProvider>
+    );
+
+    const { result } = renderHook(() => useTabs(), { wrapper: customWrapper });
+
+    let docTabId = "";
+    await act(async () => {
+      docTabId = await result.current.openTab("/docs/sample.md");
+    });
+
+    act(() => {
+      result.current.updateTabContent(docTabId, "modified content before switch");
+    });
+
+    // Content in memory host is NOT yet updated (debounce timer is 1000ms)
+    expect(host.files.get("/docs/sample.md")).toBe("original content");
+
+    // Now switch away or create untitled tab before 1000ms
+    await act(async () => {
+      result.current.createUntitledTab();
+    });
+
+    // Flush on switch must immediately persist to host!
+    expect(host.files.get("/docs/sample.md")).toBe("modified content before switch");
+    const savedTab = result.current.tabs.find((t) => t.id === docTabId);
+    expect(savedTab?.isDirty).toBe(false);
+    expect(savedTab?.saveStatus).toBe("saved");
+  });
 });

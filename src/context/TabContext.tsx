@@ -1,5 +1,16 @@
-import React, { createContext, useContext, useState, useCallback, useMemo } from "react";
-import { readFileContent, saveFileAtomic } from "../services/fileService";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useMemo,
+  useRef,
+  useEffect,
+} from "react";
+import {
+  WorkspaceHost,
+  TauriWorkspaceHost,
+} from "../services/workspaceHost";
 
 export interface Tab {
   id: string;
@@ -8,6 +19,8 @@ export interface Tab {
   content: string;
   isDirty: boolean;
   lastSavedContent?: string;
+  saveStatus?: "idle" | "saving" | "saved" | "error";
+  saveError?: string | null;
 }
 
 export interface TabContextType {
@@ -17,17 +30,15 @@ export interface TabContextType {
   recentFiles: string[];
   openTab: (filePath?: string, initialContent?: string) => Promise<string>;
   createUntitledTab: (initialContent?: string) => string;
-  closeTab: (tabId: string, force?: boolean) => boolean;
+  closeTab: (tabId: string, force?: boolean) => Promise<boolean> | boolean;
   switchTab: (tabId: string) => void;
   updateTabContent: (tabId: string, content: string) => void;
   saveTab: (tabId: string) => Promise<void>;
+  flushTabSave: (tabId: string) => Promise<void>;
   clearRecentFiles: () => void;
 }
 
 const TabContext = createContext<TabContextType | null>(null);
-
-const RECENT_FILES_STORAGE_KEY = "marko:recent-files";
-const MAX_RECENT_FILES = 20;
 
 function getBasename(path: string): string {
   const normalized = path.replace(/\\/g, "/");
@@ -40,7 +51,19 @@ function generateTabId(): string {
   return `tab-${Date.now()}-${tabCounter++}`;
 }
 
-export const TabProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export interface TabProviderProps {
+  children: React.ReactNode;
+  host?: WorkspaceHost;
+  autoSaveDebounceMs?: number;
+}
+
+export const TabProvider: React.FC<TabProviderProps> = ({
+  children,
+  host,
+  autoSaveDebounceMs = 600,
+}) => {
+  const effectiveHost = useMemo(() => host || new TauriWorkspaceHost(), [host]);
+
   const [untitledCounter, setUntitledCounter] = useState(1);
   const [tabs, setTabs] = useState<Tab[]>(() => [
     {
@@ -49,48 +72,117 @@ export const TabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       content: "",
       isDirty: false,
       lastSavedContent: "",
+      saveStatus: "idle",
+      saveError: null,
     },
   ]);
   const [activeTabId, setActiveTabId] = useState<string | null>("tab-initial-1");
 
   const [recentFiles, setRecentFiles] = useState<string[]>(() => {
-    try {
-      const stored = localStorage.getItem(RECENT_FILES_STORAGE_KEY);
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
+    return effectiveHost.getRecentFiles();
   });
 
-  const addToRecentFiles = useCallback((filePath: string) => {
-    if (!filePath.trim()) return;
-    setRecentFiles((prev) => {
-      const filtered = prev.filter((p) => p !== filePath);
-      const updated = [filePath, ...filtered].slice(0, MAX_RECENT_FILES);
-      try {
-        localStorage.setItem(RECENT_FILES_STORAGE_KEY, JSON.stringify(updated));
-      } catch (err) {
-        console.error("Failed to save recent files to localStorage", err);
-      }
-      return updated;
-    });
+  const latestTabsRef = useRef<Tab[]>(tabs);
+  latestTabsRef.current = tabs;
+
+  const debounceTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
+    new Map()
+  );
+
+  const clearTimerForTab = useCallback((tabId: string) => {
+    const existing = debounceTimersRef.current.get(tabId);
+    if (existing) {
+      clearTimeout(existing);
+      debounceTimersRef.current.delete(tabId);
+    }
   }, []);
+
+  useEffect(() => {
+    return () => {
+      debounceTimersRef.current.forEach((timer) => clearTimeout(timer));
+      debounceTimersRef.current.clear();
+    };
+  }, []);
+
+  const addToRecentFiles = useCallback(
+    (filePath: string) => {
+      if (!filePath.trim()) return;
+      setRecentFiles((prev) => {
+        const filtered = prev.filter((p) => p !== filePath);
+        const updated = [filePath, ...filtered].slice(0, 20);
+        effectiveHost.saveRecentFiles(updated);
+        return updated;
+      });
+    },
+    [effectiveHost]
+  );
 
   const clearRecentFiles = useCallback(() => {
     setRecentFiles([]);
-    try {
-      localStorage.removeItem(RECENT_FILES_STORAGE_KEY);
-    } catch (err) {
-      console.error("Failed to clear recent files from localStorage", err);
-    }
-  }, []);
+    effectiveHost.saveRecentFiles([]);
+  }, [effectiveHost]);
 
-  const switchTab = useCallback((tabId: string) => {
-    setActiveTabId(tabId);
-  }, []);
+  const performSaveAtomic = useCallback(
+    async (tabId: string, contentToSave: string, filePath: string) => {
+      setTabs((prev) =>
+        prev.map((t) =>
+          t.id === tabId ? { ...t, saveStatus: "saving", saveError: null } : t
+        )
+      );
+      try {
+        await effectiveHost.saveFileAtomic(filePath, contentToSave);
+        setTabs((prev) =>
+          prev.map((t) =>
+            t.id === tabId
+              ? {
+                  ...t,
+                  isDirty: false,
+                  lastSavedContent: contentToSave,
+                  saveStatus: "saved",
+                  saveError: null,
+                }
+              : t
+          )
+        );
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setTabs((prev) =>
+          prev.map((t) =>
+            t.id === tabId ? { ...t, saveStatus: "error", saveError: msg } : t
+          )
+        );
+      }
+    },
+    [effectiveHost]
+  );
+
+  const flushTabSave = useCallback(
+    async (tabId: string) => {
+      clearTimerForTab(tabId);
+      const target = latestTabsRef.current.find((t) => t.id === tabId);
+      if (target && target.filePath && target.isDirty) {
+        await performSaveAtomic(target.id, target.content, target.filePath);
+      }
+    },
+    [clearTimerForTab, performSaveAtomic]
+  );
+
+  const switchTab = useCallback(
+    (tabId: string) => {
+      if (activeTabId && activeTabId !== tabId) {
+        // Flush active tab if dirty before switching away
+        flushTabSave(activeTabId);
+      }
+      setActiveTabId(tabId);
+    },
+    [activeTabId, flushTabSave]
+  );
 
   const createUntitledTab = useCallback(
     (initialContent = "") => {
+      if (activeTabId) {
+        flushTabSave(activeTabId);
+      }
       const nextCount = untitledCounter + 1;
       setUntitledCounter(nextCount);
       const newId = generateTabId();
@@ -100,13 +192,15 @@ export const TabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         content: initialContent,
         isDirty: false,
         lastSavedContent: initialContent,
+        saveStatus: "idle",
+        saveError: null,
       };
 
       setTabs((prev) => [...prev, newTab]);
       setActiveTabId(newId);
       return newId;
     },
-    [untitledCounter]
+    [untitledCounter, activeTabId, flushTabSave]
   );
 
   const openTab = useCallback(
@@ -116,16 +210,20 @@ export const TabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
 
       // Check if file is already open in an existing tab
-      const existing = tabs.find((t) => t.filePath === filePath);
+      const existing = latestTabsRef.current.find((t) => t.filePath === filePath);
       if (existing) {
-        setActiveTabId(existing.id);
+        switchTab(existing.id);
         return existing.id;
+      }
+
+      if (activeTabId) {
+        await flushTabSave(activeTabId);
       }
 
       // Load file content if not provided
       let content = initialContent;
       if (content === undefined) {
-        content = await readFileContent(filePath);
+        content = await effectiveHost.readFile(filePath);
       }
 
       const title = getBasename(filePath);
@@ -137,6 +235,8 @@ export const TabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         content: content || "",
         isDirty: false,
         lastSavedContent: content || "",
+        saveStatus: "saved",
+        saveError: null,
       };
 
       setTabs((prev) => {
@@ -156,65 +256,79 @@ export const TabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addToRecentFiles(filePath);
       return newId;
     },
-    [tabs, createUntitledTab, addToRecentFiles]
+    [createUntitledTab, switchTab, activeTabId, flushTabSave, effectiveHost, addToRecentFiles]
   );
 
-  const updateTabContent = useCallback((tabId: string, content: string) => {
-    setTabs((prev) =>
-      prev.map((t) => {
-        if (t.id !== tabId) return t;
-        const lastSaved = t.lastSavedContent ?? "";
-        return {
-          ...t,
-          content,
-          isDirty: content !== lastSaved,
-        };
-      })
-    );
-  }, []);
+  const updateTabContent = useCallback(
+    (tabId: string, content: string) => {
+      clearTimerForTab(tabId);
 
-  const saveTab = useCallback(async (tabId: string) => {
-    setTabs((prev) => {
-      const target = prev.find((t) => t.id === tabId);
-      if (!target || !target.filePath) return prev;
-
-      // Trigger async save
-      saveFileAtomic(target.filePath, target.content)
-        .then(() => {
-          setTabs((curr) =>
-            curr.map((t) =>
-              t.id === tabId
-                ? { ...t, isDirty: false, lastSavedContent: t.content }
-                : t
-            )
-          );
+      setTabs((prev) =>
+        prev.map((t) => {
+          if (t.id !== tabId) return t;
+          const lastSaved = t.lastSavedContent ?? "";
+          const isDirty = content !== lastSaved;
+          return {
+            ...t,
+            content,
+            isDirty,
+            saveStatus: isDirty && t.filePath ? "saving" : t.saveStatus,
+          };
         })
-        .catch((err) => {
-          console.error("Failed to save tab file:", err);
-        });
+      );
 
-      return prev;
-    });
-  }, []);
+      // Schedule debounced auto-save if file has an established path
+      const target = latestTabsRef.current.find((t) => t.id === tabId);
+      if (target && target.filePath) {
+        const timer = setTimeout(() => {
+          const current = latestTabsRef.current.find((t) => t.id === tabId);
+          if (current && current.filePath) {
+            performSaveAtomic(tabId, current.content, current.filePath);
+          }
+        }, autoSaveDebounceMs);
+        debounceTimersRef.current.set(tabId, timer);
+      }
+    },
+    [autoSaveDebounceMs, clearTimerForTab, performSaveAtomic]
+  );
+
+  const saveTab = useCallback(
+    async (tabId: string) => {
+      clearTimerForTab(tabId);
+      const target = latestTabsRef.current.find((t) => t.id === tabId);
+      if (!target || !target.filePath) return;
+      await performSaveAtomic(tabId, target.content, target.filePath);
+    },
+    [clearTimerForTab, performSaveAtomic]
+  );
 
   const closeTab = useCallback(
     (tabId: string, force = false): boolean => {
-      const tabToClose = tabs.find((t) => t.id === tabId);
+      const tabToClose = latestTabsRef.current.find((t) => t.id === tabId);
       if (!tabToClose) return false;
 
-      if (tabToClose.isDirty && !force) {
-        const confirmed = window.confirm(
-          `Save changes to "${tabToClose.title}" before closing?`
-        );
+      clearTimerForTab(tabId);
+
+      if (tabToClose.filePath) {
+        // Auto-flush pending save immediately on close if path exists
+        if (tabToClose.isDirty) {
+          performSaveAtomic(tabToClose.id, tabToClose.content, tabToClose.filePath);
+        }
+      } else if (tabToClose.isDirty && !force) {
+        // Prompt only for unsaved untitled documents
+        const confirmed =
+          typeof window !== "undefined" && typeof window.confirm === "function"
+            ? window.confirm(`Save changes to "${tabToClose.title}" before closing?`)
+            : true;
         if (!confirmed) {
           return false;
         }
       }
 
-      const remaining = tabs.filter((t) => t.id !== tabId);
+      const remaining = latestTabsRef.current.filter((t) => t.id !== tabId);
 
       if (remaining.length === 0) {
-        // Create new untitled tab if all tabs are closed
+        // Single-tab invariant: create a fresh untitled tab
         const nextCount = untitledCounter + 1;
         setUntitledCounter(nextCount);
         const newId = generateTabId();
@@ -224,6 +338,8 @@ export const TabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           content: "",
           isDirty: false,
           lastSavedContent: "",
+          saveStatus: "idle",
+          saveError: null,
         };
         setTabs([fallbackTab]);
         setActiveTabId(newId);
@@ -232,14 +348,14 @@ export const TabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       setTabs(remaining);
       if (activeTabId === tabId) {
-        const closedIndex = tabs.findIndex((t) => t.id === tabId);
+        const closedIndex = latestTabsRef.current.findIndex((t) => t.id === tabId);
         const nextActiveIndex = Math.max(0, closedIndex - 1);
         setActiveTabId(remaining[nextActiveIndex]?.id || remaining[0].id);
       }
 
       return true;
     },
-    [tabs, activeTabId, untitledCounter]
+    [clearTimerForTab, performSaveAtomic, untitledCounter, activeTabId]
   );
 
   const activeTab = useMemo(() => {
@@ -258,6 +374,7 @@ export const TabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       switchTab,
       updateTabContent,
       saveTab,
+      flushTabSave,
       clearRecentFiles,
     }),
     [
@@ -271,6 +388,7 @@ export const TabProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       switchTab,
       updateTabContent,
       saveTab,
+      flushTabSave,
       clearRecentFiles,
     ]
   );
