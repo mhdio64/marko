@@ -6,11 +6,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { Editor } from "./Editor";
 
-vi.mock("../services/fileService", () => ({
-  saveFileAtomic: vi.fn().mockResolvedValue(undefined),
-  readFileContent: vi.fn(),
-}));
-
 describe("Visual Interactive Tables in Editor", () => {
   beforeEach(() => {
     vi.clearAllMocks();

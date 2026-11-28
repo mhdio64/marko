@@ -2,25 +2,19 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import React from "react";
 import { TabProvider, useTabs } from "./TabContext";
-import * as fileService from "../services/fileService";
 import { InMemoryWorkspaceHost } from "../services/workspaceHost";
 
-vi.mock("../services/fileService", () => ({
-  readFileContent: vi.fn(),
-  saveFileAtomic: vi.fn(),
-  saveFileDialog: vi.fn(),
-  listDirectoryFiles: vi.fn(),
-  getCliArgs: vi.fn(),
-}));
+let host: InMemoryWorkspaceHost;
 
 const wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <TabProvider>{children}</TabProvider>
+  <TabProvider host={host}>{children}</TabProvider>
 );
 
 describe("TabContext", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    host = new InMemoryWorkspaceHost();
   });
 
   it("initializes with an untitled tab", () => {
@@ -44,7 +38,7 @@ describe("TabContext", () => {
   });
 
   it("opens a file and tracks it in tabs and recentFiles", async () => {
-    vi.mocked(fileService.readFileContent).mockResolvedValueOnce("# File 1 Content");
+    host.files.set("/workspace/docs/guide.md", "# File 1 Content");
 
     const { result } = renderHook(() => useTabs(), { wrapper });
 
@@ -52,7 +46,6 @@ describe("TabContext", () => {
       await result.current.openTab("/workspace/docs/guide.md");
     });
 
-    expect(fileService.readFileContent).toHaveBeenCalledWith("/workspace/docs/guide.md");
     const openedTab = result.current.tabs.find((t) => t.filePath === "/workspace/docs/guide.md");
     expect(openedTab).toBeDefined();
     expect(openedTab?.title).toBe("guide.md");
@@ -62,12 +55,11 @@ describe("TabContext", () => {
 
     // Recent files should include the opened path
     expect(result.current.recentFiles).toContain("/workspace/docs/guide.md");
-    const stored = JSON.parse(localStorage.getItem("marko:recent-files") || "[]");
-    expect(stored).toContain("/workspace/docs/guide.md");
+    expect(host.getRecentFiles()).toContain("/workspace/docs/guide.md");
   });
 
   it("switches to existing tab if already opened rather than duplicating", async () => {
-    vi.mocked(fileService.readFileContent).mockResolvedValueOnce("# Hello");
+    host.files.set("/docs/readme.md", "# Hello");
 
     const { result } = renderHook(() => useTabs(), { wrapper });
 
@@ -129,8 +121,7 @@ describe("TabContext", () => {
   });
 
   it("saves tab content and resets isDirty", async () => {
-    vi.mocked(fileService.readFileContent).mockResolvedValueOnce("# Initial Content");
-    vi.mocked(fileService.saveFileAtomic).mockResolvedValueOnce(undefined);
+    host.files.set("/path/note.md", "# Initial Content");
 
     const { result } = renderHook(() => useTabs(), { wrapper });
 
@@ -148,7 +139,7 @@ describe("TabContext", () => {
       await result.current.saveTab(tabId);
     });
 
-    expect(fileService.saveFileAtomic).toHaveBeenCalledWith("/path/note.md", "# Updated Note Content");
+    expect(await host.readFile("/path/note.md")).toBe("# Updated Note Content");
     expect(result.current.activeTab?.isDirty).toBe(false);
   });
 

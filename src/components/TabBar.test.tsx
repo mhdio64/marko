@@ -106,4 +106,24 @@ describe("TabBar component", () => {
     expect(screen.getAllByRole("tab")).toHaveLength(1);
     expect(screen.queryByText("Untitled 2")).not.toBeInTheDocument();
   });
+
+  it("closes tab when middle-clicking on it (button === 1)", async () => {
+    render(
+      <TestWrapper>
+        <TabBar />
+      </TestWrapper>
+    );
+
+    // Create a second tab
+    fireEvent.click(screen.getByRole("button", { name: /new tab/i }));
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs).toHaveLength(2);
+
+    // Middle-click on the second tab
+    fireEvent(tabs[1], new MouseEvent("auxclick", { button: 1, bubbles: true, cancelable: true }));
+
+    const remainingTabs = screen.getAllByRole("tab");
+    expect(remainingTabs).toHaveLength(1);
+    expect(screen.queryByText("Untitled 2")).not.toBeInTheDocument();
+  });
 });

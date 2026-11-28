@@ -19,11 +19,13 @@
    - Strip `filePath`, `debounceMs`, `saveTimerRef`, and `saveFileAtomic` from `Editor.tsx`.
    - Reduce `EditorProps` to a pure presentation interface: `{ content, saveStatus, onContentChange, onSave }`.
 4. **Introduce a 2-Adapter `WorkspaceHost` Port**:
-   - Define a minimal host interface: `readFile`, `saveFileAtomic`, `openFileDialog`, `confirmDiscard`, and storage persistence.
+   - Define a minimal host interface: `readFile`, `saveFileAtomic`, `openFileDialog`, `saveFileDialog`, `openFolderDialog`, `listDirectoryFiles`, `getCliArgs`, `promptSaveBeforeClose`, `getRecentFiles`, `saveRecentFiles`.
    - Implement `TauriWorkspaceHost` for the desktop runtime.
    - Implement `InMemoryWorkspaceHost` for deterministic, fast unit tests without global monkeypatching.
+   - Decommission and delete `fileService.ts`: all platform IPC calls and dialogs are absorbed directly by `TauriWorkspaceHost`, preventing callers and tests from bypassing the seam.
 
 ## Consequences
 - Guarantees zero data loss during tab switching and closing.
-- Deletes an entire redundant wrapper component and eliminates duplicate IPC reads.
-- Establishes a clean, deep seam for document lifecycle and persistence across the application.
+- Deletes redundant wrapper component `Viewer.tsx` and eliminates shallow procedural module `fileService.ts`.
+- Establishes a clean, deep seam for document lifecycle, folder navigation, and persistence across the application.
+- All UI component tests (`Sidebar`, `RecentFilesMenu`, `TabContext`) test directly through `InMemoryWorkspaceHost` without global IPC mocking.

@@ -190,10 +190,10 @@
 
 .editor-reading-column {
   width: 100%;
-  max-width: 860px;
+  max-width: var(--file-line-width, 800px);
   margin: 0 auto;
   box-sizing: border-box;
-  padding: 60px clamp(24px, 6vw, 72px) 32px;
+  padding: 56px var(--file-margins, 24px) 32px;
   min-height: 100%;
   display: flex;
   flex-direction: column;
@@ -208,7 +208,7 @@
   border: none;
   outline: none;
   resize: none;
-  overflow: hidden; /* Avoid internal scrollbar inside the 860px reading column */
+  overflow: hidden; /* Avoid internal scrollbar inside the reading column */
   font-family: var(--font-mono);
   font-size: 14px;
   line-height: var(--lh-relaxed, 1.6);

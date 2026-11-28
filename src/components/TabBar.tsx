@@ -10,6 +10,22 @@ export interface TabBarProps {
 export const TabBar: React.FC<TabBarProps> = ({ className = "" }) => {
   const { tabs, activeTabId, switchTab, closeTab, createUntitledTab } = useTabs();
 
+  const handleTabMouseDown = (e: React.MouseEvent) => {
+    // Prevent default middle-click autoscroll behavior in browsers
+    if (e.button === 1) {
+      e.preventDefault();
+    }
+  };
+
+  const handleTabAuxClick = async (e: React.MouseEvent, tabId: string) => {
+    // Button 1 is the middle mouse button
+    if (e.button === 1) {
+      e.preventDefault();
+      e.stopPropagation();
+      await closeTab(tabId);
+    }
+  };
+
   return (
     <div
       className={`marko-tab-bar ${className}`}
@@ -29,6 +45,8 @@ export const TabBar: React.FC<TabBarProps> = ({ className = "" }) => {
                 tab.isDirty ? "dirty" : ""
               }`}
               onClick={() => switchTab(tab.id)}
+              onMouseDown={handleTabMouseDown}
+              onAuxClick={(e) => handleTabAuxClick(e, tab.id)}
               data-testid={`tab-${tab.id}`}
               title={tab.filePath || tab.title}
             >

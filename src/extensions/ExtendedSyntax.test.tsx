@@ -2,11 +2,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { Editor } from "../components/Editor";
 
-vi.mock("../services/fileService", () => ({
-  saveFileAtomic: vi.fn().mockResolvedValue(undefined),
-  readFileContent: vi.fn(),
-}));
-
 describe("Extended Syntax: GitHub Alerts, Task Lists, KaTeX & Frontmatter", () => {
   beforeEach(() => {
     vi.clearAllMocks();

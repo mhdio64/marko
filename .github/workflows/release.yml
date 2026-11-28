@@ -1,0 +1,91 @@
+name: "Release"
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  release:
+    permissions:
+      contents: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: "macos-latest"
+            args: "--target aarch64-apple-darwin"
+          - platform: "macos-latest"
+            args: "--target x86_64-apple-darwin"
+          - platform: "ubuntu-22.04"
+            args: ""
+          - platform: "windows-latest"
+            args: ""
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "pnpm"
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Tauri App & Publish Release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "Marko v__VERSION__"
+          releaseBody: |
+            # Marko v__VERSION__
+
+            First official cross-platform release of **Marko** — High-Performance Markdown Viewer and Editor with First-Class Persian BiDi Support.
+
+            ### ✨ Key Features
+            - 🚀 **Obsidian-Style Live Preview**: Visual in-place Markdown typography with real-time syntax folding and inline expansion.
+            - 🇮🇷 **First-Class Persian & BiDi**: Intelligent per-block direction detection with strict BiDi isolation for code, math, and foreign terms.
+            - 📐 **Standard Reading Column**: Ergonomic 800px max reading width with Obsidian-inspired comfortable margins.
+            - 📑 **Document Workspace**: Multi-tab management, middle-click tab closure, atomic background saving, and dirty-state protection.
+            - 📁 **Sidebar & Workspace Navigation**: Pinned folder controls with instant Markdown discovery.
+            - 🧮 **Math & Rich Extensions**: Native KaTeX inline/block equations, interactive Visual Tables, and GitHub-style Callouts (`NOTE`, `TIP`, `WARNING`, etc.).
+            - 🎨 **Modern Theming**: Clean Light and Dark modes with persistent user preference.
+
+            ### 📦 Downloads & Installation
+            Download the appropriate package for your platform below:
+            - **Linux**: `.AppImage` (portable, universal) or `.deb` (Ubuntu, Debian)
+            - **Windows**: `.exe` (NSIS setup installer) or `.msi` (Windows Installer)
+            - **macOS**: `.dmg` (Apple Silicon & Intel)
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}

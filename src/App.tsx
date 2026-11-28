@@ -5,27 +5,27 @@ import { Sidebar } from "./components/Sidebar";
 import { Editor } from "./components/Editor";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { ExportMenu } from "./components/ExportMenu";
-import { getCliArgs, openFileDialog } from "./services/fileService";
+import { RecentFilesMenu } from "./components/RecentFilesMenu";
 import { PanelLeft, FolderOpen } from "lucide-react";
 import "./App.css";
 
 function AppContent() {
   // Sidebar is hidden by default per user request
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const { activeTab, updateTabContent, openTab, saveTab } = useTabs();
+  const { activeTab, updateTabContent, openTab, saveTab, host } = useTabs();
 
   const handleOpenFile = useCallback(async () => {
     try {
-      const selected = await openFileDialog();
+      const selected = await host.openFileDialog();
       if (typeof selected === "string" && selected.trim()) {
         await openTab(selected);
       }
     } catch (err) {
       console.warn("Failed to open file via dialog:", err);
     }
-  }, [openTab]);
+  }, [openTab, host]);
 
-  // Global Ctrl+O / Cmd+O to open file, Ctrl+S / Cmd+S to save active document
+  // Global Ctrl+O / Cmd+O to open file, Ctrl+S / Cmd+S to save active document, Ctrl+B to toggle sidebar
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "o") {
@@ -36,6 +36,9 @@ function AppContent() {
         if (activeTab) {
           saveTab(activeTab.id);
         }
+      } else if ((e.ctrlKey || e.metaKey) && (e.key === "b" || e.key === "B")) {
+        e.preventDefault();
+        setIsSidebarOpen((prev) => !prev);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -44,7 +47,8 @@ function AppContent() {
 
   // Handle OS file association and CLI arguments on startup
   useEffect(() => {
-    getCliArgs()
+    host
+      .getCliArgs()
       .then((args) => {
         if (args && args.length > 0) {
           const fileArgs = args.filter((a) => !a.startsWith("-"));
@@ -56,7 +60,7 @@ function AppContent() {
       .catch((err) => {
         console.error("Failed to retrieve CLI startup args:", err);
       });
-  }, [openTab]);
+  }, [openTab, host]);
 
   return (
     <div className="marko-app">
@@ -67,7 +71,7 @@ function AppContent() {
             className="marko-sidebar-toggle-btn"
             aria-label="Toggle sidebar"
             onClick={() => setIsSidebarOpen((prev) => !prev)}
-            title="Toggle sidebar"
+            title="Toggle sidebar (Ctrl+B)"
           >
             <PanelLeft size={15} />
           </button>
@@ -96,6 +100,7 @@ function AppContent() {
           >
             <FolderOpen size={15} />
           </button>
+          <RecentFilesMenu />
           <ExportMenu />
           <ThemeToggle />
         </div>

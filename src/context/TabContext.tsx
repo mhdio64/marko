@@ -28,6 +28,7 @@ export interface TabContextType {
   activeTabId: string | null;
   activeTab: Tab | null;
   recentFiles: string[];
+  host: WorkspaceHost;
   openTab: (filePath?: string, initialContent?: string) => Promise<string>;
   createUntitledTab: (initialContent?: string) => string;
   closeTab: (tabId: string, force?: boolean) => Promise<boolean>;
@@ -388,6 +389,7 @@ export const TabProvider: React.FC<TabProviderProps> = ({
       activeTabId,
       activeTab,
       recentFiles,
+      host: effectiveHost,
       openTab,
       createUntitledTab,
       closeTab,
@@ -402,6 +404,7 @@ export const TabProvider: React.FC<TabProviderProps> = ({
       activeTabId,
       activeTab,
       recentFiles,
+      effectiveHost,
       openTab,
       createUntitledTab,
       closeTab,
